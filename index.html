@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE2 跨幣別倒貨台 v4.23</title>
+  <style>
+    :root {
+      --bg: #12110e;
+      --panel: #1b1915;
+      --panel-2: #24211b;
+      --panel-3: #2b2720;
+      --border: #3d372b;
+      --text: #f3ecdc;
+      --muted: #b0a692;
+      --accent: #e5ad3b;
+      --pos: #4cd97b;
+      --neg: #ff6b6b;
+      --warn: #f0b429;
+      --best-bg: rgba(76, 217, 123, 0.14);
+      --neg-bg: rgba(255, 107, 107, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .hub-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .hub-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    @media (max-width: 1120px) { .hub-split { grid-template-columns: 1fr; } }
+    .hub-subbox {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .hub-subbox + .hub-subbox { margin-top: 12px; }
+    .hub-title {
+      margin: 0 0 10px 0;
+      font-size: 15.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .main-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .main-split { grid-template-columns: 1fr; } }
+    h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    h2 { margin: 0; font-size: 16.5px; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .league-select {
+      width: auto;
+      min-width: 220px;
+      max-width: 100%;
+      padding: 5px 10px;
+      font-size: 13.5px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .hit { color: var(--pos); }
+    .result-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 15px;
+    }
+    .verdict { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
+    .warn { color: var(--warn); }
+    .gold { color: var(--accent); }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 14.5px;
+      flex-wrap: wrap;
+    }
+    .line:last-child { border-bottom: none; }
+    button, .link-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--panel-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover, .link-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: #b83227;
+      border-color: #d9483b;
+      color: #fff;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: #cf3b2e;
+      border-color: #ff6b6b;
+      color: #fff;
+    }
+    .btn-fav {
+      background: rgba(229, 173, 59, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-bar { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    .auto-sync-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .auto-sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+    }
+    .auto-sync-row input[type="text"] {
+      flex: 1 1 200px;
+      padding: 6px 9px;
+      font-size: 13.5px;
+    }
+    .auto-sync-row input[type="number"] {
+      width: 68px;
+      padding: 6px 8px;
+      font-size: 13.5px;
+    }
+    .ref-ratio-bar {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .unit-pill-group { display: inline-flex; gap: 4px; align-items: center; }
+    .unit-pill {
+      padding: 3px 8px;
+      font-size: 12.5px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .unit-pill.active {
+      background: rgba(229, 173, 59, 0.22);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-wrap { position: relative; }
+    .search-wrap input { padding-right: 36px; }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .search-clear-btn:hover { color: var(--accent); }
+
+    .page-grid-8 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 820px) { .page-grid-8 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .page-grid-8 { grid-template-columns: 1fr; } }
+
+    .pin-slot {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-height: 50px;
+      cursor: pointer;
+    }
+    .pin-slot:hover { border-color: var(--accent); }
+    .pin-slot.filled { border-style: solid; background: var(--panel-3); }
+    .pin-slot.active-pin { border-color: var(--accent); background: rgba(229, 173, 59, 0.16); }
+    .pin-main { flex: 1; min-width: 0; }
+    .pin-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-del { padding: 3px 7px; font-size: 12.5px; color: var(--muted); }
+
+    .cat-chip {
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .cat-chip.active {
+      background: rgba(229, 173, 59, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .quick-btn { padding: 6px 11px; font-size: 13.5px; }
+
+    .compact-results {
+      display: none;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .compact-results.show { display: block; }
+    .compact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 11px;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .compact-row:hover, .compact-row.active-opt { background: rgba(229, 173, 59, 0.18); color: var(--accent); }
+    .compact-meta { color: var(--muted); font-size: 12.5px; }
+
+    .quote-main-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 900px) { .quote-main-grid { grid-template-columns: 1fr; } }
+    .quote-col {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .quote-col-title { font-weight: 700; color: var(--accent); margin-bottom: 8px; font-size: 15px; }
+    .quote-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quote-col input { padding: 10px 11px; font-size: 15.5px; }
+
+    .ratio-mini-bar {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+    .ratio-mini-bar input { width: 130px; padding: 6px 9px; font-size: 14px; }
+    .ratio-mini-bar select { width: auto; padding: 6px 9px; font-size: 13.5px; }
+
+    .diag-banner {
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .frac-tip {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--warn);
+      background: rgba(240, 180, 41, 0.08);
+      border: 1px solid rgba(240, 180, 41, 0.45);
+    }
+
+    .fresh-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .fresh-bar.ok { border-color: rgba(76, 217, 123, 0.45); color: var(--pos); }
+    .fresh-bar.stale { border-color: rgba(240, 180, 41, 0.75); color: var(--warn); background: rgba(240, 180, 41, 0.1); }
+
+    .matrix-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 960px) { .matrix-3x3 { grid-template-columns: 1fr; } }
+    .cell-3x3 {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      cursor: pointer;
+    }
+    .cell-3x3:hover { border-color: var(--accent); }
+    .cell-3x3.best { border: 2px solid var(--pos); background: var(--best-bg); }
+    .cell-3x3.loss { border-color: rgba(255, 107, 107, 0.55); background: var(--neg-bg); }
+    .cell-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .badge-best {
+      background: var(--pos);
+      color: #0f1712;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .cell-line { display: flex; justify-content: space-between; font-size: 13.5px; margin: 3px 0; }
+    .cell-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    .scan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+    .scan-table th, .scan-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      text-align: left;
+    }
+    .scan-table th { color: var(--muted); font-weight: 600; }
+    .scan-row { cursor: pointer; }
+    .scan-row:hover { background: rgba(229, 173, 59, 0.1); }
+
+    .drawer-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .drawer-panel.open { display: block; }
+    .ratio-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 820px) { .ratio-layout { grid-template-columns: 1fr; } }
+    .ratio-list {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .ratio-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .ratio-item.active { background: rgba(229, 173, 59, 0.18); color: var(--accent); font-weight: 700; }
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+    }
+    .hist-table th, .hist-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      text-align: left;
+    }
+    .hist-table th { color: var(--muted); font-weight: 600; }
+    .help-list { margin: 8px 0 0 20px; padding: 0; font-size: 14px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card top-bar">
+      <div class="row-bar">
+        <h1>📌 PoE2 跨幣別倒貨台 v4.23</h1>
+      </div>
+      <div class="row-bar">
+        <button type="button" class="quick-btn" onclick="toggleDrawer('help')">📖 說明</button>
+        <button type="button" class="quick-btn" onclick="toggleDrawer('ratio')">📈 比值紀錄</button>
+        <button type="button" class="quick-btn" onclick="toggleDrawer('tx')">🧾 交易紀錄</button>
+        <span class="sub">槽位</span>
+        <button type="button" class="quick-btn" onclick="saveSlot(1)">存1</button>
+        <button type="button" class="quick-btn" onclick="loadSlot(1)">載1</button>
+        <button type="button" class="quick-btn" onclick="saveSlot(2)">存2</button>
+        <button type="button" class="quick-btn" onclick="loadSlot(2)">載2</button>
+        <button type="button" class="quick-btn" onclick="toggleDrawer('paste')">📋 文字快填</button>
+        <button type="button" class="quick-btn" onclick="resetAll()">🧹 清空</button>
+      </div>
+    </div>
+
+    <div id="drawerHelp" class="drawer-panel">
+      <div class="top-bar">
+        <strong class="gold">📖 操作說明</strong>
+        <button type="button" class="quick-btn" onclick="toggleDrawer('help')">收合</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>自動匯率更新與賽季切換</strong>：預設已連上你的 GitHub <code>rates.json</code> 並動態產生賽季選單；切換賽季會自動帶入該賽季匯率比值，也可隨時手填或按「立即同步」。</li>
+        <li><strong>主流／物品參考比值</strong>：選品項時，若該物品有預設參考比值或曾記下比值，會顯示參考提示，可點「帶入參考」或自行手填。</li>
+        <li><strong>缺幣換匯金幣計算</strong>：當身上某種幣不足以支付一輪買入需求時，按實際缺口數量與目標幣別手續費計算換匯金幣；賣出換回目標幣時，按實際換回數量 × 該幣別手續費計算。</li>
+      </ul>
+    </div>
+
+    <div id="drawerRatio" class="drawer-panel">
+      <div class="top-bar">
+        <div>
+          <strong class="gold">📈 比值紀錄</strong>
+          <span id="ratioGuardStatus" class="sub" style="margin-left:8px;"></span>
+        </div>
+        <div class="row-bar">
+          <button type="button" class="quick-btn" onclick="undoLastRatioOverwrite()">還原前一次覆蓋</button>
+          <button type="button" class="quick-btn" onclick="toggleLockSelectedRatio()">鎖定／解鎖</button>
+          <button type="button" class="quick-btn" onclick="toggleDrawer('ratio')">收合</button>
+        </div>
+      </div>
+      <div class="ratio-layout">
+        <div>
+          <div class="sub" style="margin-bottom:5px;">已記錄物品</div>
+          <div id="ratioItemList" class="ratio-list"></div>
+        </div>
+        <div class="result-box">
+          <div class="top-bar">
+            <strong id="ratioDetailTitle">點選左側物品查看紀錄</strong>
+            <button type="button" id="btnApplyRatioRow" class="quick-btn" onclick="applySelectedRatioToMain()" disabled>一鍵回填最新比值</button>
+          </div>
+          <div id="ratioDetailBody" class="hint">同組買＋賣價填妥後自動寫入；同日不洗版，跨日或波動 ≥3% 留痕。</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="drawerTx" class="drawer-panel">
+      <div class="top-bar">
+        <div>
+          <strong class="gold">🧾 交易紀錄</strong>
+          <span id="txSummaryText" class="sub" style="margin-left:8px;">累計 0 筆｜總淨利 0.00 崇高</span>
+        </div>
+        <div class="row-bar">
+          <button type="button" class="quick-btn" onclick="clearTxLogs()">清空紀錄</button>
+          <button type="button" class="quick-btn" onclick="toggleDrawer('tx')">收合</button>
+        </div>
+      </div>
+      <div id="txListContainer" class="hint" style="margin-top:8px;">尚無成交紀錄。</div>
+    </div>
+
+    <div id="drawerPaste" class="drawer-panel">
+      <div class="top-bar" style="margin-bottom:6px;">
+        <strong class="gold">📋 文字快填</strong>
+        <button type="button" class="quick-btn" onclick="toggleDrawer('paste')">收合</button>
+      </div>
+      <textarea id="aiPasteInput" placeholder="貼上匯率、買賣價、品項份數或身上資源文字"></textarea>
+      <div class="top-bar" style="margin-top:6px;">
+        <button type="button" class="btn-primary quick-btn" onclick="parseAndApplyText()">解析並填入</button>
+        <div id="parseStatus" class="hint" style="margin-top:0;">尚未解析文字</div>
+      </div>
+    </div>
+
+    <div class="hub-card">
+      <div class="top-bar">
+        <h2>🎛️ 核心整合區</h2>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input id="autoApplyItemQuote" type="checkbox" style="width:auto;" checked />
+          <span>切品項時自動帶入曾記下的比值</span>
+        </label>
+      </div>
+
+      <div class="hub-split">
+        <div>
+          <div class="hub-subbox">
+            <div class="hub-title">🔎 商品搜索與我的最愛</div>
+            <div class="top-bar" style="margin-bottom:8px;">
+              <div class="row-bar" id="catBar"></div>
+            </div>
+
+            <div class="search-row">
+              <div class="search-wrap">
+                <input
+                  id="itemInput"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="搜尋名稱或別名（↓↑選、Enter帶入、Esc清）"
+                  oninput="onSearchInput()"
+                  onfocus="renderSearchList()"
+                  onkeydown="onSearchKeyDown(event)"
+                />
+                <button type="button" class="search-clear-btn" title="清空搜尋" onclick="clearSearchInput()">✕</button>
+              </div>
+              <button type="button" class="btn-fav" onclick="addCurrentToActivePageFavorite()">★ 加入最愛</button>
+            </div>
+            <div id="feeHint" class="hint">名稱或別名包含輸入字即列出；可手填</div>
+            <div id="compactResults" class="compact-results"></div>
+
+            <div id="refRatioBar" class="ref-ratio-bar">
+              <span id="refRatioText" class="sub">參考比值：選取主流通貨或物品後顯示，也可直接手填</span>
+              <button type="button" id="btnApplyRefRatio" class="quick-btn" onclick="applyItemRefRatio()" disabled>帶入參考</button>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <label for="itemBaseFee">目標基礎金幣手續費</label>
+                <input id="itemBaseFee" type="number" min="0" step="any" value="1000" oninput="calcAll()" />
+              </div>
+              <div>
+                <label for="qty">試算單次份數</label>
+                <input id="qty" type="number" min="0.0001" step="any" value="1" oninput="calcAll()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="hub-subbox">
+            <div class="top-bar">
+              <div class="hub-title" style="margin:0;">⭐ 我的最愛</div>
+              <div class="row-bar" id="pageTabs8"></div>
+            </div>
+            <div class="top-bar" style="margin-top:8px;">
+              <span id="page8Info" class="sub">P1</span>
+              <div class="row-bar">
+                <button type="button" class="quick-btn" onclick="addCurrentToActivePageFavorite()">存入本頁首個空位</button>
+                <button type="button" class="quick-btn" onclick="clearCurrentPage8()">清空本頁</button>
+              </div>
+            </div>
+            <div id="page8Grid" class="page-grid-8"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="hub-subbox">
+            <div class="top-bar">
+              <div class="hub-title" style="margin:0;">💱 三大通貨匯率</div>
+              <div class="row-bar">
+                <select id="leagueSelect" class="league-select" title="選擇賽季" onchange="onLeagueChange()"></select>
+                <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:13.5px; color:var(--text);">
+                  <input id="autoRateUpdate" type="checkbox" style="width:auto;" checked onchange="onAutoRateToggle()" />
+                  <span>自動匯率更新</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <label for="divToExRate">1 神聖石 ＝ 幾崇高石</label>
+                <input id="divToExRate" type="number" min="0" step="any" placeholder="填當下匯率" oninput="onExchangeRateInput('divToExRate')" />
+              </div>
+              <div>
+                <label for="chaosToExRate">1 混沌石 ＝ 幾崇高石</label>
+                <input id="chaosToExRate" type="number" min="0" step="any" placeholder="填當下匯率" oninput="onExchangeRateInput('chaosToExRate')" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label for="divToChaosRate">1 神聖石 ＝ 幾混沌石</label>
+              <input id="divToChaosRate" type="number" min="0" step="any" placeholder="留白可參考換算，手填優先" oninput="onExchangeRateInput('divToChaosRate')" />
+              <div id="rateCalcHint" class="hint">填兩格後，第三格留白顯示參考值（手填優先）</div>
+            </div>
+
+            <div class="auto-sync-box">
+              <div class="sub">匯率 JSON 網址（已預設 GitHub Pages，勾選自動更新時定時讀取）</div>
+              <div class="auto-sync-row">
+                <input id="rateJsonUrl" type="text" value="https://weijay427.github.io/poe2-rates-sync-v2/rates.json" placeholder="https://weijay427.github.io/poe2-rates-sync-v2/rates.json" />
+                <span class="sub">每</span>
+                <input id="rateSyncMinutes" type="number" min="1" max="120" step="1" value="5" onchange="onAutoRateToggle()" />
+                <span class="sub">分</span>
+                <button type="button" class="quick-btn" onclick="syncRatesFromJson(true)">立即同步</button>
+              </div>
+              <div id="rateSyncStatus" class="hint">正在連線同步 GitHub 匯率...</div>
+            </div>
+          </div>
+
+          <div class="hub-subbox">
+            <div class="hub-title">🪙 身上的通貨與金幣（留白＝不限）</div>
+            <div class="grid-2">
+              <div>
+                <label for="holdDiv">身上神聖石</label>
+                <input id="holdDiv" type="number" min="0" step="any" placeholder="留白＝不限" oninput="calcAll()" />
+              </div>
+              <div>
+                <label for="holdChaos">身上混沌石</label>
+                <input id="holdChaos" type="number" min="0" step="any" placeholder="留白＝不限" oninput="calcAll()" />
+              </div>
+              <div>
+                <label for="holdEx">身上崇高石</label>
+                <input id="holdEx" type="number" min="0" step="any" placeholder="留白＝不限" oninput="calcAll()" />
+              </div>
+              <div>
+                <label for="holdGold">身上金幣</label>
+                <input id="holdGold" type="number" min="0" step="1" placeholder="留白＝不限" oninput="calcAll()" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <div id="prepHint" class="hint" style="margin-top:0;">依各路線需求、缺幣換匯與賣出換回數量即時估算金幣消耗</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-split">
+      <div class="card">
+        <div class="top-bar">
+          <h2>📉 市集報價</h2>
+          <div class="row-bar">
+            <button type="button" class="quick-btn" onclick="markQuoteFresh()">重標時間</button>
+            <button type="button" class="quick-btn" onclick="undoQuotes()">還原上一組</button>
+          </div>
+        </div>
+
+        <div class="quote-main-grid">
+          <div class="quote-col">
+            <div class="quote-col-title">崇高石（基礎費 120）</div>
+            <div class="quote-pair">
+              <div>
+                <label for="buyEx">買入價</label>
+                <input id="buyEx" type="number" min="0" step="any" placeholder="買入" oninput="onQuoteInput()" />
+              </div>
+              <div>
+                <label for="sellEx">賣出價</label>
+                <input id="sellEx" type="number" min="0" step="any" placeholder="賣出" oninput="onQuoteInput()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-col">
+            <div class="quote-col-title">混沌石（基礎費 160）</div>
+            <div class="quote-pair">
+              <div>
+                <label for="buyChaos">買入價</label>
+                <input id="buyChaos" type="number" min="0" step="any" placeholder="買入" oninput="onQuoteInput()" />
+              </div>
+              <div>
+                <label for="sellChaos">賣出價</label>
+                <input id="sellChaos" type="number" min="0" step="any" placeholder="賣出" oninput="onQuoteInput()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-col">
+            <div class="quote-col-title">神聖石（基礎費 800）</div>
+            <div class="quote-pair">
+              <div>
+                <label for="buyDiv">買入價</label>
+                <input id="buyDiv" type="number" min="0" step="any" placeholder="買入" oninput="onQuoteInput()" />
+              </div>
+              <div>
+                <label for="sellDiv">賣出價</label>
+                <input id="sellDiv" type="number" min="0" step="any" placeholder="賣出" oninput="onQuoteInput()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ratio-mini-bar">
+          <span class="gold"><strong>比值快填</strong>（右÷左）</span>
+          <input id="ratioExprInput" type="text" placeholder="如 2:12 或 1/6" onkeydown="if(event.key==='Enter'){applyRatioExpr();}" />
+          <select id="ratioTargetField">
+            <option value="buyEx">崇高買入</option>
+            <option value="sellEx">崇高賣出</option>
+            <option value="buyChaos">混沌買入</option>
+            <option value="sellChaos">混沌賣出</option>
+            <option value="buyDiv">神聖買入</option>
+            <option value="sellDiv">神聖賣出</option>
+          </select>
+          <button type="button" class="quick-btn" onclick="applyRatioExpr()">套用</button>
+          <span id="ratioExprHint" class="hint" style="margin-top:0;"></span>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="estMinutes">單輪耗時（分）</label>
+            <input id="estMinutes" type="number" min="0.5" step="0.5" value="5" oninput="calcAll()" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <div id="breakEvenInfo" class="hint" style="margin-top:0;">保本臨界點：填入報價後計算</div>
+          </div>
+        </div>
+
+        <div id="fracTipBox" class="frac-tip" style="display:none;"></div>
+
+        <div id="freshBar" class="fresh-bar ok">
+          <span id="freshTimerText">⏱️ 報價剛更新（0 秒前）</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="top-bar" style="margin-bottom:8px;">
+            <h2>📊 試算結果</h2>
+            <button type="button" class="btn-primary quick-btn" onclick="recordCurrentTrade()">✓ 記這筆成交</button>
+          </div>
+          <div id="diagBanner" class="diag-banner">瓶頸診斷：填入匯率、買賣報價與手邊資源後自動分析</div>
+          <div class="result-box" id="outputBox">
+            <div class="verdict" style="color:var(--muted);">填入匯率與至少一組買賣報價開始試算</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="top-bar">
+            <h2>🧭 策略分析（3×3 九宮格）</h2>
+            <button type="button" class="btn-primary quick-btn" onclick="calcAll()">↻ 重新計算</button>
+          </div>
+          <div id="matrix3x3" class="matrix-3x3"></div>
+        </div>
+
+        <div class="card">
+          <div class="top-bar">
+            <h2>📋 多品項同屏對比表</h2>
+            <div class="row-bar">
+              <button type="button" class="btn-primary quick-btn" onclick="addCurrentToWatchlist()">＋ 加入快照</button>
+              <button type="button" class="quick-btn" onclick="clearWatchlist()">清空</button>
+            </div>
+          </div>
+          <div id="watchlistContainer" class="hint" style="margin-top:8px;">尚未加入品項。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RATE_URL = 'https://weijay427.github.io/poe2-rates-sync-v2/rates.json';
+    const CATEGORIES = ['全部', '通貨', '精髓', '徵兆', '祭祀', '符文', '深淵', '裂痕', '譫妄', '碎片', '族裔輔助寶石'];
+
+    const KNOWN_LEAGUE_LABELS = {
+      'Runes of Aldur': '0.5 賽季 · Runes of Aldur（阿德爾的符文）',
+      'Forbidden Rites': '0.5.5 賽季 · Forbidden Rites（禁忌儀式）',
+      'Standard': '標準 · Standard'
+    };
+
+    const CURR_META = {
+      ex: { label: '崇高石', short: '崇高', unitFee: 120, inputId: 'holdEx' },
+      chaos: { label: '混沌石', short: '混沌', unitFee: 160, inputId: 'holdChaos' },
+      div: { label: '神聖石', short: '神聖', unitFee: 800, inputId: 'holdDiv' }
+    };
+
+    const CURR_ORDER = ['ex', 'chaos', 'div'];
+
+    const POP_ITEM_REF_QUOTES = {
+      '破裂石': { summary: '參考：混沌買 ~59.5 / 賣 ~15、神聖買 ~7.5 / 賣 ~7', buyChaos: 59.5, sellChaos: 15, buyDiv: 7.5, sellDiv: 7 },
+      '神聖石': { summary: '參考：1 神聖 ≈ 472 崇高 / 7.4 混沌', buyEx: 472, sellEx: 468 },
+      '混沌石': { summary: '參考：1 混沌 ≈ 50 崇高', buyEx: 50, sellEx: 48 },
+      '崇高石': { summary: '參考：基礎通貨基準（1 崇高）', buyEx: 1, sellEx: 1 },
+      '卡蘭德的魔鏡': { summary: '參考：高價鏡子（依當下神聖報價手填為準）', buyDiv: 1200, sellDiv: 1180 },
+      '悉妮蔻拉的髮絲': { summary: '參考：高價通貨（依當下神聖報價手填為準）', buyDiv: 180, sellDiv: 175 }
+    };
+
+    const ALIAS_MAP = {
+      '神聖石': ['div', '神'],
+      '崇高石': ['ex', '崇'],
+      '混沌石': ['chaos', 'c', '混'],
+      '神使之心': ['神使', '神'],
+      '神主的掌權': ['神主', '掌權', '神'],
+      '破裂石': ['破'],
+      '還價之兆': ['還價', '預兆', '徵兆'],
+      '光明之兆': ['光明預兆', '光兆'],
+      '悉妮蔻拉的髮絲': ['髮', '髮辮'],
+      '卡蘭德的魔鏡': ['鏡', '魔鏡'],
+      '萊基亞塔的流動': ['流', '輔助寶石', '流動']
+    };
+
+    const LINEAGE_SUPPORTS = [
+      '阿奇路伊的出血', '厄羅斯的鎮壓', '艾里絲的管鐘', '菈妲的強襲', '西奧妮的鍛鍊',
+      '赫赫亞克的奉獻', '卡莉莎的漸強', '索伏的燃燒', '希里卡多的捕捉', '塔薩里奧的律動',
+      '卡塔爾的恢復', '希約爾的憤怒', '漢恩的城塞', '澤洛克的克制', '仲裁者的燃灼',
+      '瓜特利斯的消融', '塞佛伊的惡名', '西迪蘭的秘傳', '安爾賓鳴的解藥', '神使之心',
+      '仲裁者的延伸', '裂痕領主的裂隙', '奧德的必然', '沃拉娜的圍攻', '凱莎的輝煌',
+      '奧爾羅斯的傲慢', '瑞妲的野獸儀式', '帕柯瑪的枷鎖', '特克羅德的復仇', '亞璇的徽章',
+      '薩雷許的折磨', '神主的掌權', '骷髏馬克的支配', '艾許的光芒', '萊基亞塔的流動',
+      '特卡蒂的憤怒', '瓦特爾的復仇', '希特蕾的占卜術', '阿茲里的魅惑', '柯戈的繩索',
+      '艾爾卡莉之怒', '阿茲里的共融', '澤洛克的反叛', '魔甘娜的風暴', '她的宣告',
+      '烏特雷的儀式', '湯馬祖的提爐', '裂痕領主的融合', '烏特雷的星座', '斯埃恩的山巔',
+      '莫里根的洞察', '奧爾羅斯的信念', '布魯特斯的腦', '范尼蓮的奮進', '德瑞的毀滅',
+      '岡姆的瘋狂', '羅米拉的報復', '達拉的渴望', '阿奇雷斯的稅賦', '托沃的寧靜',
+      '卡洛輸的決心', '瑞佛的狂暴', '烏特蕾的出走', '德瑞克的熱情', '荷霖蔡的轟鳴',
+      '瓦拉什塔的祝福', '賽巴昆的撕裂', '阿茲里的不耐', '歐辛的誓言', '伊歐涅的雷霆',
+      '十七號原型機', '欺詐者的碎片', '艾許的威能', '弗倫的餘波', '梅德偉的殞落',
+      '斯埃恩的暴行', '托沃的雪崩'
+    ];
+
+    const RITUAL_OMENS = [
+      '左旋煉金之兆', '右旋煉金之兆', '左旋加冕之兆', '右旋加冕之兆', '均勻加冕之兆',
+      '刷新之兆', '復興之兆', '腐化之兆', '改善之兆', '左旋提升之兆', '右旋提升之兆',
+      '均勻喜悅之兆', '催化喜悅之兆', '大幅廢止之兆', '削切之兆', '左旋抹除之兆',
+      '右旋抹除之兆', '混沌稀有度之兆', '混沌數量之兆', '混沌怪物之兆', '混沌效用之兆',
+      '左旋廢止之兆', '右旋廢止之兆', '機會之兆', '遠古之兆', '右旋結晶之兆',
+      '左旋結晶之兆', '大幅提升之兆', '祝福之兆', '聖化之兆', '博弈之兆', '還價之兆'
+    ];
+
+    const SPECIAL_OMENS = ['回應祈禱之兆', '狩獵之兆', '增援之兆', '密室之兆'];
+
+    const ABYSS_OMENS = [
+      '深淵迴響之兆', '領主之兆', '諸侯之兆', '黑血者之兆',
+      '腐敗之兆', '光明之兆', '左旋死靈術之兆', '右旋死靈術之兆'
+    ];
+
+    const EXPEDITION_OMENS = [
+      '阿德爾的傳奇', '梅德偉的傳奇', '沃拉娜的傳奇', '烏特雷的傳奇', '奧爾羅斯的傳奇'
+    ];
+
+    const RAW_ENTRIES = [
+      ...['增幅石', '高階增幅石', '完美增幅石', '蛻變石', '高階蛻變石', '完美蛻變石', '富豪石', '高階富豪石', '完美富豪石', '崇高石', '高階崇高石', '完美崇高石', '混沌石', '高階混沌石', '完美混沌石', '瓦爾寶珠', '點金石', '神聖石', '機會石', '無效石', '巧匠石', '破裂石', '悉妮蔻拉的髮絲', '卡蘭德的魔鏡', '晦澀之鑰', '低階工匠石', '高階工匠石', '完美工匠石', '蛻變石碎片', '富豪石碎片', '工匠碎片', '機率碎片', '護甲片', '磨刀石', '奧術蝕刻師', '玻璃彈珠', '寶石匠的稜鏡', '知識卷軸'].map(name => ({ name, categories: ['通貨'] })),
+      ...['低階肉體精髓', '低階心智精髓', '低階強化精髓', '低階磨礪精髓', '低階烈焰精髓', '低階隔絕精髓', '低階寒冰精髓', '低階解凍精髓', '低階電能精髓', '低階接地精髓', '低階毀滅精髓', '低階命令精髓', '低階戰鬥精髓', '低階巫術精髓', '低階迅捷精髓', '低階輕快精髓', '低階無限精髓', '低階探尋精髓', '低階豐裕精髓', '肉體精髓', '心智精髓', '強化精髓', '磨礪精髓', '烈焰精髓', '隔絕精髓', '寒冰精髓', '解凍精髓', '電能精髓', '接地精髓', '毀滅精髓', '命令精髓', '戰鬥精髓', '巫術精髓', '迅捷精髓', '輕快精髓', '無限精髓', '探尋精髓', '豐裕精髓', '高階肉體精髓', '高階心智精髓', '高階強化精髓', '高階無限精髓', '高階烈焰精髓', '高階隔絕精髓', '高階寒冰精髓', '高階解凍精髓', '高階電能精髓', '高階接地精髓', '高階磨礪精髓', '高階戰鬥精髓', '高階巫術精髓', '高階毀滅精髓', '高階命令精髓', '高階迅捷精髓', '高階輕快精髓', '高階探尋精髓', '高階豐裕精髓', '完美肉體精髓', '完美心智精髓', '完美強化精髓', '完美磨礪精髓', '完美烈焰精髓', '完美隔絕精髓', '完美寒冰精髓', '完美解凍精髓', '完美電能精髓', '完美接地精髓', '完美毀滅精髓', '完美命令精髓', '完美戰鬥精髓', '完美巫術精髓', '完美迅捷精髓', '完美輕快精髓', '完美無限精髓', '完美探尋精髓', '完美豐裕精髓', '浮誇精髓', '譫妄精髓', '極恐精髓', '錯亂精髓', '深淵精髓', '裂痕精髓'].map(name => ({ name, categories: ['精髓'] })),
+      ...['幻像斷片', '幻像異界', '渡鴉之映', '渡鴉碎片', '稀釋的液態憤怒', '稀釋的液態罪惡', '稀釋的液態貪婪', '液態偏執', '液態忌妒', '液態厭惡', '液態絕望', '濃縮液態恐懼', '濃縮液態苦難', '濃縮液態孤立', '遠古稀釋的液態憤怒', '遠古稀釋的液態罪惡', '遠古稀釋的液態貪婪', '遠古液態偏執', '遠古液態忌妒', '遠古液態厭惡', '遠古液態絕望', '遠古濃縮液態恐懼', '遠古濃縮液態苦難', '遠古濃縮液態孤立', '增幅液態憂鬱', '增幅液態蔑視', '增幅液態怨恨', '遠古增幅液態憂鬱', '遠古增幅液態蔑視', '遠古增幅液態怨恨'].map(name => ({ name, categories: ['譫妄'] })),
+      ...['裂痕斷片', '裂痕石', '裂痕領主囊腫', '血肉催化劑', '神經催化劑', '甲殼催化劑', '適性催化劑', '索伏的催化劑', '托沃的催化劑', '艾許的催化劑', '烏爾尼多的催化劑', '掠奪催化劑', '嘶鳴催化劑', '夏烏拉的催化劑', '飛掠催化劑', '死靈催化劑', '精製血肉催化劑', '精製神經催化劑', '精製甲殼催化劑', '精製烏爾尼多的催化劑', '精製索伏的催化劑', '精製托沃的催化劑', '精製艾許的催化劑', '精製夏烏拉的催化劑', '精製掠奪催化劑', '精製嘶鳴催化劑', '精製飛掠催化劑', '精製適性催化劑', '精製死靈催化劑'].map(name => ({ name, categories: ['裂痕'] })),
+      ...['破碎的顎骨', '保存良好的顎骨', '古老的顎骨', '破碎的肋骨', '保存良好的肋骨', '古老的肋骨', '破碎的鎖骨', '保存良好的鎖骨', '古老的鎖骨', '保存良好的顱骨', '保存良好的脊椎', '畸變的鎖骨', '骷髏馬克的邀請', '阿姆那姆的邪眼', '特克羅德的邪眼', '柯戈的邪眼', '烏拉曼的邪眼'].map(name => ({ name, categories: ['深淵'] })),
+      ...ABYSS_OMENS.map(name => ({ name, categories: ['深淵', '徵兆'] })),
+      ...['策匠石', '結晶腐化', '核心擾亂器', '遠古灌注器', '瓦爾栽培寶珠', '堯馬克奉獻寶珠', '科佩克奉獻寶珠', '卡瑪薩奉獻寶珠', '伊果奉獻寶珠', '瓦爾護甲鍛造師的灌注器', '瓦爾鐵匠的灌注器', '瓦爾奧術師的灌注器', '瓦爾催化灌注器', '萃取石', '瓦爾虹吸器', '瓜特利斯的假說', '希特克拉多的假說', '吉卡尼的假說', '克特帕托的假說'].map(name => ({ name, categories: ['神廟'] })),
+      ...['怯懦之運', '致命之運', '勝利之運', '遠古危機碎片', '褪色危機碎片', '風化危機碎片', '原初搖籃', '原初光輝', '原初核心', '闇影呼喚', '黎明寶庫鑰匙', '烈許的寶庫鑰匙', '試煉大師的寶庫鑰匙', '儀式寶庫鑰匙', '湯馬祖的寶庫鑰匙', '奧爾羅斯的寶庫鑰匙', '仲裁者的寶庫鑰匙', '澤洛克的寶庫鑰匙：力抗黑暗', '澤洛克的寶庫鑰匙：沙瀑面紗', '澤洛克的寶庫鑰匙：祝福之絆', '澤洛克的寶庫鑰匙：絲克瑪的決意', '澤洛克的寶庫鑰匙：時空之物', '阿茲莫里的寶庫鑰匙'].map(name => ({ name, categories: ['碎片'] })),
+      ...['低階沙漠符文', '沙漠符文', '高階沙漠符文', '完美沙漠符文', '低階冰川符文', '冰川符文', '高階冰川符文', '完美冰川符文', '低階暴風符文', '暴風符文', '高階暴風符文', '完美暴風符文', '低階鍛鐵符文', '鍛鐵符文', '高階鍛鐵符文', '完美鍛鐵符文', '低階肉體符文', '肉體符文', '高階肉體符文', '完美肉體符文', '低階心靈符文', '心靈符文', '高階心靈符文', '完美心靈符文', '低階遠見符文', '遠見符文', '高階遠見符文', '完美遠見符文', '低階重生符文', '重生符文', '高階重生符文', '完美重生符文', '低階啟發符文', '啟發符文', '高階啟發符文', '完美啟發符文', '低階岩石符文', '岩石符文', '高階岩石符文', '完美岩石符文', '低階堅實符文', '堅實符文', '高階堅實符文', '完美堅實符文', '低階嫻熟符文', '嫻熟符文', '高階嫻熟符文', '完美嫻熟符文', '低階決心符文', '決心符文', '高階決心符文', '完美決心符文', '匠鍛符文', '低階保護符文', '保護符文', '高階保護符文', '完美保護符文', '低階充能符文', '充能符文', '高階充能符文', '完美充能符文', '高階領導符文', '高階奉獻符文', '高階迅捷符文', '高階崇高符文', '費爾羅的狩獵符文', '爵士遙爾克的盛夏符文', '赫絲緹菈女士的寒冬符文', '爵士勒爾德的暖春符文', '菲恩斯的苦痛符文', '爵士格特的野性符文', '流浪女巫艾珊德拉的智慧符文', '斯卡沃的天空符文', '巨狼意志符文', '奎爾珊的恢復符文', '奎爾珊的守護符文', '伯爵夫人瑟絲可的筋術符文', '斯卡沃的侵蝕符文', '斯卡沃的記憶符文', '巨狼之爪符文', '花魁蔓南的殘酷符文', '爵士格蘭內爾的專精符文', '菲恩斯的轉動符文', '菲恩斯的流失符文', '費爾羅的優雅符文', '費爾羅的追擊符文', '遠古分裂符文', '遠古決鬥符文', '遠古泰坦符文', '遠古粉碎符文', '遠古卓越符文', '遠古控制符文', '遠古探索符文', '遠古腐朽符文', '遠古巫術符文', '遠古部族符文', '遠古敵意符文', '遠古引爆符文', '遠古復仇符文', '崇敬活力符文', '崇敬狩獵符文', '崇敬巧技符文', '崇敬終點符文', '崇敬聲望符文', '崇敬積累符文', '崇敬基準符文', '崇敬稜鏡符文', '崇敬精通符文', '崇敬連貫符文', '崇敬觸及符文', '崇敬生命火焰符文', '崇敬對峙符文', '增援保護符文', '誰佑保護符文', '崩解保護符文', '絕望保護符文', '共生保護符文', '勇氣保護符文', '穩定保護符文', '斜擦保護符文', '心源保護符文', '滋養保護符文', '殲滅保護符文', '鎧甲保護符文', '執念保護符文', '均衡保護符文', '救援保護符文', '護衛保護符文', '空蝕保護符文', '瑟蕾的凱旋', '卡迪根的頓悟', '阿斯垂德的創造', '活力湧現', '潛能湧現', '誰佑湧現', '直覺湧現', '烏特雷的星空', '克洛爾的狩獵', '沃拉娜的殘殺', '索魯德的強權', '梅德偉的照料', '卡特拉的愁悵', '阿德爾的傳承', '阿德爾的熱情', '阿德爾的吐息', '阿德爾的聖怒', '阿德爾的背叛'].map(name => ({ name, categories: ['符文'] })),
+      ...RITUAL_OMENS.map(name => ({ name, categories: ['祭祀', '徵兆'] })),
+      ...SPECIAL_OMENS.map(name => ({ name, categories: ['祭祀', '徵兆'] })),
+      ...['國王首級', '親見國王', '聖綻之花'].map(name => ({ name, categories: ['祭祀'] })),
+      ...['塔普塔特靈魂核心', '特卡蒂靈魂核心', '歐派理堤靈魂核心', '吉卡尼靈魂核心', '札爾特靈魂核心', '希特克拉多靈魂核心', '普希瓦爾靈魂核心', '薩摩特靈魂核心', '柔派克靈魂核心', '克特帕托靈魂核心', '堤卡巴靈魂核心', '艾特瑪哈靈魂核心', '斯拉托靈魂核心', '善堤比靈魂核心', '艾斯卡巴靈魂核心', '艾特瑪哈的撤退靈魂核心', '荷霖蔡的隔熱靈魂核心', '札爾特的絕緣靈魂核心', '托波譚捉的阻挫靈魂核心', '歐派理堤的攻擊靈魂核心', '瓜特利斯的耐久靈魂核心', '柔派克的力量靈魂核心', '賽匹卡托的支配靈魂核心', '希特克拉多的腐壞靈魂核心', '斯拉托的戰爭靈魂核心', '特卡蒂的苦痛靈魂核心', '克特帕托的流動靈魂核心', '薩摩特的狂暴靈魂核心', '烏爾摩堤的消滅靈魂核心', '艾斯祖太的康復靈魂核心', '吉卡尼的自動化靈魂核心', '吉卡尼的惡語靈魂核心', '吉卡尼的索敵靈魂核心', '吉卡尼的號召靈魂核心', '吉卡尼的輝耀靈魂核心', '吉卡尼的斷切靈魂核心', '吉卡尼的漣漪靈魂核心', '吉卡尼的震顫靈魂核心', '吉卡尼的彈藥靈魂核心', '吉卡尼的陷阱靈魂核心', '吉卡尼的豐饒靈魂核心', '吉卡尼的狂風靈魂核心', '吉卡尼的雷鳴靈魂核心', '阿茲里的奉獻靈魂核心', '阿茲里的活力靈魂核心', '阿茲里的敏捷靈魂核心', '阿茲里的免疫靈魂核心'].map(name => ({ name, categories: ['靈魂核心'] })),
+      ...['巨熊魔偶', '靈長魔偶', '雄鹿魔偶', '野豬魔偶', '蚺蛇魔偶', '野狼魔偶', '靈貓魔偶', '夜梟魔偶', '公牛魔偶', '狐狸魔偶', '狡兔魔偶', '特盧達納魔偶', '瑪薩里歐斯魔偶', '義許塔魔偶', '埃格林魔偶', '芮勒蓋許魔偶', '席里斯魔偶', '格羅德魔偶', '古斯特魔偶', '伊娜魔偶', '艾米爾魔偶', '歐克魔偶', '阿莉亞魔偶', '克雷頓魔偶', '斯克魔偶', '花豹魔偶', '翔鷹魔偶', '白鼬魔偶', '奉承魔偶', '烈士魔偶', '偽善魔偶', '雕紋狡詰', '雕紋威嚴', '雕紋惡戲', '雕紋堅韌'].map(name => ({ name, categories: ['魔偶'] })),
+      ...[1, 2, 3, 4, 5].map(lv => ({ name: `未切割的輔助寶石（等級 ${lv}）`, categories: ['未切割的寶石'] })),
+      ...Array.from({ length: 17 }, (_, i) => ({ name: `未切割的保留寶石（等級 ${i + 4}）`, categories: ['未切割的寶石'] })),
+      ...Array.from({ length: 20 }, (_, i) => ({ name: `未切割的技能寶石（等級 ${i + 1}）`, categories: ['未切割的寶石'] })),
+      ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(lv => ({ name: `奇術熔劑（等級 ${lv}）`, categories: ['死境探險'] })),
+      ...['烈火熔劑', '冰寒熔劑', '碎雷熔劑', '虛空熔劑', '完美熔劑', '探險日誌', '破碎三曲', '再鑄三曲', '維里西姆', '卓越維里西姆', '梅德偉的圓環之徽', '沃拉娜的鐮刀之徽', '烏特雷的聖杯之徽', '奧爾羅斯的烈陽之徽', '液態維里西姆', '符文合金', '適應合金', '防護合金', '延展合金', '迅捷合金', '氣旋合金', '煥彩合金', '秘能合金', '君主合金', '星界合金', '超凡合金', '符文縛者的合金', '符文之父的合金', '星耀礦石', '古老星耀礦石', '崇敬星耀礦石', '真切星耀礦石', '庇護星耀礦石'].map(name => ({ name, categories: ['死境探險'] })),
+      ...EXPEDITION_OMENS.map(name => ({ name, categories: ['死境探險', '徵兆'] })),
+      ...LINEAGE_SUPPORTS.map(name => ({ name, categories: ['族裔輔助寶石'] }))
+    ];
+
+    const BASE_FEE_MAP = {
+      '增幅石': 20, '高階增幅石': 60, '完美增幅石': 180,
+      '蛻變石': 50, '高階蛻變石': 150, '完美蛻變石': 450,
+      '富豪石': 120, '高階富豪石': 360, '完美富豪石': 1000,
+      '崇高石': 120, '高階崇高石': 360, '完美崇高石': 1000,
+      '混沌石': 160, '高階混沌石': 500, '完美混沌石': 1500,
+      '瓦爾寶珠': 160, '點金石': 200, '神聖石': 800,
+      '機會石': 1000, '無效石': 1000, '巧匠石': 1000,
+      '破裂石': 1000, '悉妮蔻拉的髮絲': 6000, '卡蘭德的魔鏡': 25000, '晦澀之鑰': 2500,
+      '低階工匠石': 200, '高階工匠石': 600, '完美工匠石': 1000,
+      '蛻變石碎片': 4, '富豪石碎片': 12, '工匠碎片': 100, '機率碎片': 100,
+      '護甲片': 250, '磨刀石': 500, '奧術蝕刻師': 500, '玻璃彈珠': 750, '寶石匠的稜鏡': 1000,
+      '知識卷軸': 1,
+      '低階肉體精髓': 50, '低階心智精髓': 50, '低階強化精髓': 50,
+      '低階磨礪精髓': 70, '低階烈焰精髓': 60, '低階隔絕精髓': 60,
+      '低階寒冰精髓': 60, '低階解凍精髓': 60, '低階電能精髓': 60,
+      '低階接地精髓': 60, '低階毀滅精髓': 90, '低階命令精髓': 90,
+      '低階戰鬥精髓': 80, '低階巫術精髓': 80, '低階迅捷精髓': 100,
+      '低階輕快精髓': 100, '低階無限精髓': 100, '低階探尋精髓': 100, '低階豐裕精髓': 100,
+      '肉體精髓': 100, '心智精髓': 100, '強化精髓': 100,
+      '磨礪精髓': 140, '烈焰精髓': 120, '隔絕精髓': 120,
+      '寒冰精髓': 120, '解凍精髓': 120, '電能精髓': 120,
+      '接地精髓': 120, '毀滅精髓': 180, '命令精髓': 180,
+      '戰鬥精髓': 160, '巫術精髓': 160, '迅捷精髓': 200,
+      '輕快精髓': 200, '無限精髓': 200, '探尋精髓': 200, '豐裕精髓': 200,
+      '高階肉體精髓': 300, '高階心智精髓': 300, '高階強化精髓': 300,
+      '高階無限精髓': 330, '高階烈焰精髓': 370, '高階隔絕精髓': 370,
+      '高階寒冰精髓': 370, '高階解凍精髓': 370, '高階電能精髓': 370,
+      '高階接地精髓': 370, '高階磨礪精髓': 410, '高階戰鬥精髓': 450,
+      '高階巫術精髓': 450, '高階毀滅精髓': 500, '高階命令精髓': 500,
+      '高階迅捷精髓': 500, '高階輕快精髓': 500, '高階探尋精髓': 500, '高階豐裕精髓': 500,
+      '浮誇精髓': 1000, '譫妄精髓': 1000, '極恐精髓': 1000, '錯亂精髓': 1000, '深淵精髓': 1000, '裂痕精髓': 1000,
+      '幻像斷片': 3, '幻像異界': 1000, '渡鴉之映': 1500, '渡鴉碎片': 1500,
+      '稀釋的液態憤怒': 100, '稀釋的液態罪惡': 140, '稀釋的液態貪婪': 180,
+      '液態偏執': 220, '液態忌妒': 300, '液態厭惡': 400, '液態絕望': 520,
+      '濃縮液態恐懼': 700, '濃縮液態苦難': 920, '濃縮液態孤立': 1000,
+      '遠古稀釋的液態憤怒': 100, '遠古稀釋的液態罪惡': 140, '遠古稀釋的液態貪婪': 180,
+      '遠古液態偏執': 220, '遠古液態忌妒': 300, '遠古液態厭惡': 400, '遠古液態絕望': 520,
+      '遠古濃縮液態恐懼': 700, '遠古濃縮液態苦難': 920, '遠古濃縮液態孤立': 1000,
+      '增幅液態憂鬱': 1500, '增幅液態蔑視': 1500, '增幅液態怨恨': 1500,
+      '遠古增幅液態憂鬱': 1500, '遠古增幅液態蔑視': 1500, '遠古增幅液態怨恨': 1500,
+      '裂痕斷片': 3, '裂痕石': 1500, '裂痕領主囊腫': 1500,
+      '血肉催化劑': 100, '神經催化劑': 100, '甲殼催化劑': 100, '適性催化劑': 160,
+      '索伏的催化劑': 260, '托沃的催化劑': 260, '艾許的催化劑': 260, '烏爾尼多的催化劑': 360,
+      '掠奪催化劑': 560, '嘶鳴催化劑': 560, '夏烏拉的催化劑': 960, '飛掠催化劑': 1000, '死靈催化劑': 560,
+      '精製血肉催化劑': 500, '精製神經催化劑': 500, '精製甲殼催化劑': 500, '精製烏爾尼多的催化劑': 800,
+      '精製索伏的催化劑': 1300, '精製托沃的催化劑': 1300, '精製艾許的催化劑': 1300, '精製夏烏拉的催化劑': 1800,
+      '精製掠奪催化劑': 2800, '精製嘶鳴催化劑': 2800, '精製飛掠催化劑': 4800, '精製適性催化劑': 5000, '精製死靈催化劑': 2800,
+      '破碎的顎骨': 180, '保存良好的顎骨': 540, '古老的顎骨': 1500,
+      '破碎的肋骨': 180, '保存良好的肋骨': 540, '古老的肋骨': 1500,
+      '破碎的鎖骨': 180, '保存良好的鎖骨': 540, '古老的鎖骨': 1500,
+      '保存良好的顱骨': 540, '保存良好的脊椎': 540, '畸變的鎖骨': 1500,
+      '骷髏馬克的邀請': 1500,
+      '阿姆那姆的邪眼': 1500, '特克羅德的邪眼': 1500, '柯戈的邪眼': 1500, '烏拉曼的邪眼': 1500,
+      '策匠石': 250, '結晶腐化': 250, '核心擾亂器': 250, '遠古灌注器': 250, '瓦爾栽培寶珠': 250,
+      '堯馬克奉獻寶珠': 250, '科佩克奉獻寶珠': 250, '卡瑪薩奉獻寶珠': 250, '伊果奉獻寶珠': 250,
+      '瓦爾護甲鍛造師的灌注器': 250, '瓦爾鐵匠的灌注器': 250, '瓦爾奧術師的灌注器': 250, '瓦爾催化灌注器': 250,
+      '萃取石': 250, '瓦爾虹吸器': 250,
+      '瓜特利斯的假說': 1500, '希特克拉多的假說': 1500, '吉卡尼的假說': 1500, '克特帕托的假說': 1500,
+      '怯懦之運': 350, '致命之運': 350, '勝利之運': 350,
+      '遠古危機碎片': 1000, '褪色危機碎片': 1000, '風化危機碎片': 1000,
+      '原初搖籃': 1000, '原初光輝': 1000, '原初核心': 1000, '闇影呼喚': 1000,
+      '黎明寶庫鑰匙': 1000, '烈許的寶庫鑰匙': 1000, '試煉大師的寶庫鑰匙': 1000,
+      '儀式寶庫鑰匙': 1000, '湯馬祖的寶庫鑰匙': 1000, '奧爾羅斯的寶庫鑰匙': 1000,
+      '仲裁者的寶庫鑰匙': 1000, '澤洛克的寶庫鑰匙：力抗黑暗': 1000,
+      '澤洛克的寶庫鑰匙：沙瀑面紗': 1000, '澤洛克的寶庫鑰匙：祝福之絆': 1000,
+      '澤洛克的寶庫鑰匙：絲克瑪的決意': 1000, '澤洛克的寶庫鑰匙：時空之物': 1000,
+      '阿茲莫里的寶庫鑰匙': 1000,
+      '低階沙漠符文': 100, '沙漠符文': 250, '高階沙漠符文': 750,
+      '低階冰川符文': 100, '冰川符文': 250, '高階冰川符文': 750,
+      '低階暴風符文': 100, '暴風符文': 250, '高階暴風符文': 750,
+      '低階鍛鐵符文': 100, '鍛鐵符文': 250, '高階鍛鐵符文': 750,
+      '低階肉體符文': 125, '肉體符文': 350, '高階肉體符文': 1000,
+      '低階心靈符文': 125, '心靈符文': 350, '高階心靈符文': 1000,
+      '低階遠見符文': 125, '遠見符文': 350, '高階遠見符文': 1000,
+      '低階重生符文': 150, '重生符文': 450, '高階重生符文': 1000,
+      '低階啟發符文': 150, '啟發符文': 450, '高階啟發符文': 1000,
+      '低階岩石符文': 175, '岩石符文': 500, '高階岩石符文': 1000,
+      '低階堅實符文': 125, '堅實符文': 350, '高階堅實符文': 1000,
+      '低階嫻熟符文': 125, '嫻熟符文': 350, '高階嫻熟符文': 1000,
+      '低階決心符文': 125, '決心符文': 350, '高階決心符文': 1000,
+      '匠鍛符文': 1500,
+      '低階保護符文': 100, '保護符文': 250, '高階保護符文': 750,
+      '低階充能符文': 100, '充能符文': 250, '高階充能符文': 750,
+      '左旋煉金之兆': 120, '右旋煉金之兆': 120, '左旋加冕之兆': 120, '右旋加冕之兆': 120, '均勻加冕之兆': 120,
+      '刷新之兆': 120, '復興之兆': 120, '腐化之兆': 450, '改善之兆': 450,
+      '左旋提升之兆': 450, '右旋提升之兆': 450, '均勻喜悅之兆': 600, '催化喜悅之兆': 600,
+      '大幅廢止之兆': 920, '削切之兆': 800, '左旋抹除之兆': 1000, '右旋抹除之兆': 1000,
+      '混沌稀有度之兆': 450, '混沌數量之兆': 450, '混沌怪物之兆': 450, '混沌效用之兆': 450,
+      '左旋廢止之兆': 1000, '右旋廢止之兆': 1000, '機會之兆': 1000, '遠古之兆': 250,
+      '右旋結晶之兆': 800, '左旋結晶之兆': 800, '大幅提升之兆': 120, '祝福之兆': 800,
+      '聖化之兆': 1000, '博弈之兆': 120, '還價之兆': 120,
+      '回應祈禱之兆': 500, '狩獵之兆': 500, '增援之兆': 500, '密室之兆': 500,
+      '國王首級': 1500, '親見國王': 1500, '聖綻之花': 1000,
+      '巨熊魔偶': 500, '靈長魔偶': 500, '雄鹿魔偶': 500, '野豬魔偶': 500, '蚺蛇魔偶': 500,
+      '野狼魔偶': 500, '靈貓魔偶': 500, '夜梟魔偶': 500, '公牛魔偶': 500,
+      '狐狸魔偶': 850, '狡兔魔偶': 850,
+      '特盧達納魔偶': 1000, '瑪薩里歐斯魔偶': 1000, '義許塔魔偶': 1000, '埃格林魔偶': 1000,
+      '芮勒蓋許魔偶': 1000, '席里斯魔偶': 1000, '格羅德魔偶': 1000, '古斯特魔偶': 1000,
+      '伊娜魔偶': 1000, '艾米爾魔偶': 1000, '歐克魔偶': 1000, '阿莉亞魔偶': 1000,
+      '克雷頓魔偶': 1000, '斯克魔偶': 1000, '花豹魔偶': 1000, '翔鷹魔偶': 1000, '白鼬魔偶': 1000,
+      '奉承魔偶': 1000, '烈士魔偶': 1000, '偽善魔偶': 1000,
+      '雕紋狡詰': 1500, '雕紋威嚴': 1500, '雕紋惡戲': 1500, '雕紋堅韌': 1500,
+      '烈火熔劑': 1500, '冰寒熔劑': 1500, '碎雷熔劑': 1500, '虛空熔劑': 1500, '完美熔劑': 5000,
+      '探險日誌': 1500, '破碎三曲': 1500, '再鑄三曲': 1500,
+      '阿德爾的傳奇': 2000, '梅德偉的傳奇': 2000, '沃拉娜的傳奇': 2000, '烏特雷的傳奇': 2000, '奧爾羅斯的傳奇': 2000,
+      '維里西姆': 10, '卓越維里西姆': 450, '梅德偉的圓環之徽': 250, '沃拉娜的鐮刀之徽': 500,
+      '烏特雷的聖杯之徽': 1000, '奧爾羅斯的烈陽之徽': 1500, '液態維里西姆': 1000,
+      '符文合金': 100, '適應合金': 150, '防護合金': 200, '延展合金': 300, '迅捷合金': 450, '氣旋合金': 600,
+      '煥彩合金': 800, '秘能合金': 1000, '君主合金': 1500, '星界合金': 2000, '超凡合金': 2000,
+      '符文縛者的合金': 2000, '符文之父的合金': 2000,
+      '星耀礦石': 2000, '古老星耀礦石': 2000, '崇敬星耀礦石': 2000, '真切星耀礦石': 2000, '庇護星耀礦石': 2000
+    };
+
+    const UNCUT_FEE_MAP = {
+      1: 100, 2: 200, 3: 300, 4: 400, 5: 500, 6: 746, 7: 830, 8: 915, 9: 1004,
+      10: 1243, 11: 1353, 12: 1524, 13: 1654, 14: 1873, 15: 2317, 16: 2579,
+      17: 2922, 18: 3309, 19: 4010, 20: 16107
+    };
+
+    function inferBaseFee(name) {
+      if (BASE_FEE_MAP[name] !== undefined) return BASE_FEE_MAP[name];
+      const lvMatch = name.match(/等級\s*(\d+)/);
+      if (lvMatch) {
+        const lv = Number(lvMatch[1]);
+        if (UNCUT_FEE_MAP[lv] !== undefined) return UNCUT_FEE_MAP[lv];
+      }
+      if (name.startsWith('完美') && name.endsWith('精髓')) return 1000;
+      if (name.startsWith('完美') && name.endsWith('符文')) return 1500;
+      if (name.endsWith('符文')) return 1000;
+      if (LINEAGE_SUPPORTS.includes(name)) return 1000;
+      return 1000;
+    }
+
+    function buildAliases(name) {
+      const base = ALIAS_MAP[name] ? [...ALIAS_MAP[name]] : [];
+      if (name.includes('之兆')) {
+        base.push('徵兆', '預兆', name.replace('之兆', ''));
+      }
+      return Array.from(new Set(base.filter(Boolean)));
+    }
+
+    const ITEMS = (() => {
+      const mergedMap = new Map();
+      RAW_ENTRIES.forEach(entry => {
+        if (!mergedMap.has(entry.name)) {
+          mergedMap.set(entry.name, { name: entry.name, categories: [...entry.categories] });
+        } else {
+          const existing = mergedMap.get(entry.name);
+          entry.categories.forEach(cat => {
+            if (!existing.categories.includes(cat)) existing.categories.push(cat);
+          });
+        }
+      });
+      return Array.from(mergedMap.values()).map(entry => ({
+        name: entry.name,
+        categories: entry.categories,
+        categoryLabel: entry.categories.join(' / '),
+        baseFee: inferBaseFee(entry.name),
+        aliases: buildAliases(entry.name)
+      }));
+    })();
+
+    const STORAGE_KEYS = {
+      grid64: 'poe2_arb_grid64_v423',
+      watchlist: 'poe2_arb_watch_v423',
+      txLogs: 'poe2_arb_tx_v423',
+      ratioBook: 'poe2_arb_ratio_v423',
+      leagueRates: 'poe2_arb_league_rates_v423',
+      selectedLeague: 'poe2_arb_selected_league_v423',
+      slot1: 'poe2_arb_slot1_v423',
+      slot2: 'poe2_arb_slot2_v423'
+    };
+
+    const WEIGHTS = { gold: 0.40, risk: 0.30, time: 0.30 };
+    const EXPIRE_WARN_SEC = 90;
+
+    let activeCategory = '全部';
+    let activeGridPage = 0;
+    let searchActiveIndex = -1;
+    let currentSearchMatches = [];
+    let manualDivToChaos = false;
+    let hourlyUnit = 'ex';
+    let quoteUpdatedAt = Date.now();
+    let quoteUndoStack = [];
+    let selectedStrategyId = null;
+    let selectedRatioItemName = null;
+    let lastRatioOverwriteBackup = null;
+    let lastAutoRecordedRatioKey = '';
+    let rateSyncTimer = null;
+    let latestFetchedPayload = null;
+
+    function $(id) { return document.getElementById(id); }
+    function num(id) {
+      const v = parseFloat($(id).value);
+      return Number.isFinite(v) ? v : null;
+    }
+    function optNum(id) {
+      const raw = $(id).value.trim();
+      if (raw === '') return null;
+      const v = parseFloat(raw);
+      return Number.isFinite(v) && v >= 0 ? v : null;
+    }
+    function fmt(v, digits = 2) {
+      if (!Number.isFinite(v)) return '—';
+      return Number(v.toFixed(digits)).toString();
+    }
+    function fmtSigned(v, digits = 2) {
+      if (!Number.isFinite(v)) return '—';
+      const r = Number(v.toFixed(digits));
+      if (r > 0) return '+' + r;
+      return r.toString();
+    }
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+    function writeJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    function getLeagueLabel(leagueValue) {
+      return KNOWN_LEAGUE_LABELS[leagueValue] || leagueValue;
+    }
+
+    function rebuildLeagueOptions(leagueList, preferredValue = null) {
+      const sel = $('leagueSelect');
+      const currentVal = preferredValue || sel.value || (() => {
+        try { return localStorage.getItem(STORAGE_KEYS.selectedLeague); } catch (_) { return null; }
+      })();
+
+      const cache = readJson(STORAGE_KEYS.leagueRates, {});
+      const list = Array.from(new Set([
+        ...(Array.isArray(leagueList) ? leagueList : []),
+        ...Object.keys(cache),
+        ...Object.keys(KNOWN_LEAGUE_LABELS),
+        ...(currentVal ? [currentVal] : [])
+      ].filter(Boolean)));
+
+      sel.innerHTML = list.map(val => `<option value="${val.replace(/"/g, '&quot;')}">${getLeagueLabel(val)}</option>`).join('');
+      const target = (currentVal && list.includes(currentVal)) ? currentVal : (list[0] || 'Runes of Aldur');
+      sel.value = target;
+      try { localStorage.setItem(STORAGE_KEYS.selectedLeague, target); } catch (_) {}
+      return target;
+    }
+
+    function saveCurrentRatesToLeague(leagueValue) {
+      if (!leagueValue) return;
+      const dEx = optNum('divToExRate');
+      const cEx = optNum('chaosToExRate');
+      const dCh = optNum('divToChaosRate');
+      if (dEx === null && cEx === null && dCh === null) return;
+      const cache = readJson(STORAGE_KEYS.leagueRates, {});
+      cache[leagueValue] = {
+        divToEx: dEx,
+        chaosToEx: cEx,
+        divToChaos: dCh
+      };
+      writeJson(STORAGE_KEYS.leagueRates, cache);
+    }
+
+    function applyLeagueRatesFromSources(leagueValue) {
+      const activeLeague = rebuildLeagueOptions([], leagueValue);
+      try { localStorage.setItem(STORAGE_KEYS.selectedLeague, activeLeague); } catch (_) {}
+
+      const cache = readJson(STORAGE_KEYS.leagueRates, {});
+      let rates = cache[activeLeague] || null;
+
+      if (!rates && latestFetchedPayload) {
+        if (latestFetchedPayload.leagues && latestFetchedPayload.leagues[activeLeague]) {
+          rates = latestFetchedPayload.leagues[activeLeague];
+        } else if (
+          activeLeague === latestFetchedPayload.defaultLeague ||
+          activeLeague === latestFetchedPayload.league
+        ) {
+          rates = {
+            divToEx: latestFetchedPayload.divToEx,
+            chaosToEx: latestFetchedPayload.chaosToEx,
+            divToChaos: latestFetchedPayload.divToChaos
+          };
+        }
+      }
+
+      if (rates) {
+        $('divToExRate').value = rates.divToEx != null && Number.isFinite(Number(rates.divToEx)) ? Number(rates.divToEx) : '';
+        $('chaosToExRate').value = rates.chaosToEx != null && Number.isFinite(Number(rates.chaosToEx)) ? Number(rates.chaosToEx) : '';
+        if (rates.divToChaos != null && Number.isFinite(Number(rates.divToChaos))) {
+          $('divToChaosRate').value = Number(rates.divToChaos);
+          manualDivToChaos = true;
+        } else {
+          $('divToChaosRate').value = '';
+          manualDivToChaos = false;
+        }
+        calcAll();
+        return true;
+      }
+
+      $('divToExRate').value = '';
+      $('chaosToExRate').value = '';
+      $('divToChaosRate').value = '';
+      manualDivToChaos = false;
+      calcAll();
+      return false;
+    }
+
+    function onLeagueChange() {
+      const leagueValue = $('leagueSelect').value;
+      const found = applyLeagueRatesFromSources(leagueValue);
+      const label = getLeagueLabel(leagueValue);
+      if (found) {
+        $('rateSyncStatus').innerHTML = `已切換至 <span class="hit">${label}</span> 並帶入比值`;
+      } else {
+        $('rateSyncStatus').innerHTML = `已切換至 <span class="warn">${label}</span>（尚無此賽季比值，可手填或點立即同步）`;
+      }
+    }
+
+    function updateRefRatioBar(name) {
+      const textEl = $('refRatioText');
+      const btnEl = $('btnApplyRefRatio');
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      const recorded = name && book[name] && book[name].latest ? book[name].latest : null;
+      const preset = name && POP_ITEM_REF_QUOTES[name] ? POP_ITEM_REF_QUOTES[name] : null;
+
+      if (recorded) {
+        const parts = [
+          recorded.buyEx != null || recorded.sellEx != null ? `崇高 ${recorded.buyEx ?? '—'}/${recorded.sellEx ?? '—'}` : '',
+          recorded.buyChaos != null || recorded.sellChaos != null ? `混沌 ${recorded.buyChaos ?? '—'}/${recorded.sellChaos ?? '—'}` : '',
+          recorded.buyDiv != null || recorded.sellDiv != null ? `神聖 ${recorded.buyDiv ?? '—'}/${recorded.sellDiv ?? '—'}` : ''
+        ].filter(Boolean).join('｜');
+        textEl.innerHTML = `<span class="hit">紀錄比值</span>（${recorded.date.slice(5)}）：${parts || '可手填'}`;
+        btnEl.disabled = false;
+      } else if (preset) {
+        textEl.innerHTML = `<span class="gold">${preset.summary}</span>`;
+        btnEl.disabled = false;
+      } else if (name) {
+        textEl.textContent = `${name}：無預設比值，可自行輸入報價或用比值快填`;
+        btnEl.disabled = true;
+      } else {
+        textEl.textContent = '參考比值：選取主流通貨或物品後顯示，也可直接手填';
+        btnEl.disabled = true;
+      }
+    }
+
+    function applyItemRefRatio() {
+      const name = $('itemInput').value.trim();
+      if (!name) return;
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      if (book[name] && book[name].latest) {
+        applyRatioSnapshotToInputs(book[name].latest);
+        return;
+      }
+      const preset = POP_ITEM_REF_QUOTES[name];
+      if (!preset) return;
+      pushQuoteUndo();
+      if (preset.buyEx != null) $('buyEx').value = preset.buyEx;
+      if (preset.sellEx != null) $('sellEx').value = preset.sellEx;
+      if (preset.buyChaos != null) $('buyChaos').value = preset.buyChaos;
+      if (preset.sellChaos != null) $('sellChaos').value = preset.sellChaos;
+      if (preset.buyDiv != null) $('buyDiv').value = preset.buyDiv;
+      if (preset.sellDiv != null) $('sellDiv').value = preset.sellDiv;
+      quoteUpdatedAt = Date.now();
+      calcAll();
+    }
+
+    function onAutoRateToggle() {
+      if (rateSyncTimer) {
+        clearInterval(rateSyncTimer);
+        rateSyncTimer = null;
+      }
+      const enabled = $('autoRateUpdate').checked;
+      const mins = Math.max(1, parseInt($('rateSyncMinutes').value, 10) || 5);
+      if (!enabled) {
+        $('rateSyncStatus').textContent = '目前狀態：自動更新未勾選（可手填或點立即同步）';
+        return;
+      }
+      $('rateSyncStatus').innerHTML = `<span class="hit">已勾選自動更新</span>（每 ${mins} 分鐘同步一次）`;
+      syncRatesFromJson(false);
+      rateSyncTimer = setInterval(() => syncRatesFromJson(false), mins * 60 * 1000);
+    }
+
+    async function syncRatesFromJson(isManual) {
+      const url = ($('rateJsonUrl').value || DEFAULT_RATE_URL).trim();
+      $('rateJsonUrl').value = url;
+      if (!url) {
+        $('rateSyncStatus').innerHTML = '<span class="warn">請先填入 rates.json 網址（或直接手填匯率）</span>';
+        return;
+      }
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        latestFetchedPayload = data;
+
+        const cache = readJson(STORAGE_KEYS.leagueRates, {});
+        const discoveredList = [];
+
+        if (Array.isArray(data.availableLeagues)) {
+          data.availableLeagues.forEach(l => { if (l) discoveredList.push(String(l)); });
+        }
+
+        if (data.leagues && typeof data.leagues === 'object') {
+          Object.entries(data.leagues).forEach(([lgKey, lgRates]) => {
+            if (lgRates && typeof lgRates === 'object') {
+              discoveredList.push(lgKey);
+              cache[lgKey] = {
+                divToEx: lgRates.divToEx ?? null,
+                chaosToEx: lgRates.chaosToEx ?? null,
+                divToChaos: lgRates.divToChaos ?? null
+              };
+            }
+          });
+        }
+
+        const topLeague = data.defaultLeague || data.league || discoveredList[0] || 'Runes of Aldur';
+        if (data.divToEx != null || data.chaosToEx != null || data.divToChaos != null) {
+          discoveredList.unshift(topLeague);
+          if (!cache[topLeague]) {
+            cache[topLeague] = {
+              divToEx: data.divToEx ?? null,
+              chaosToEx: data.chaosToEx ?? null,
+              divToChaos: data.divToChaos ?? null
+            };
+          }
+        }
+        writeJson(STORAGE_KEYS.leagueRates, cache);
+
+        const savedLeague = (() => {
+          try { return localStorage.getItem(STORAGE_KEYS.selectedLeague); } catch (_) { return null; }
+        })();
+        const currentLeague = rebuildLeagueOptions(discoveredList, savedLeague || topLeague);
+        const applied = applyLeagueRatesFromSources(currentLeague);
+
+        if (applied) {
+          quoteUpdatedAt = Date.now();
+          $('rateSyncStatus').innerHTML = `<span class="hit">已同步 ${getLeagueLabel(currentLeague)} 匯率</span>（${nowTimeStr()}）`;
+        } else {
+          $('rateSyncStatus').innerHTML = `<span class="warn">JSON 內尚無 ${getLeagueLabel(currentLeague)} 匯率欄位</span>（${nowTimeStr()}）`;
+        }
+      } catch (err) {
+        const tag = isManual ? '手動同步失敗' : '自動同步略過';
+        $('rateSyncStatus').innerHTML = `<span class="warn">${tag}（保留現有匯率）：${err.message}</span>`;
+      }
+    }
+
+    function setHourlyUnit(unit) {
+      hourlyUnit = unit;
+      calcAll();
+    }
+
+    function getEffectiveDivToEx() {
+      const divEx = num('divToExRate');
+      if (divEx && divEx > 0) return divEx;
+      const chEx = num('chaosToExRate');
+      const divCh = num('divToChaosRate');
+      if (chEx && chEx > 0 && divCh && divCh > 0) return divCh * chEx;
+      return null;
+    }
+
+    function getEffectiveChaosToEx() {
+      const chEx = num('chaosToExRate');
+      if (chEx && chEx > 0) return chEx;
+      const divEx = num('divToExRate');
+      const divCh = num('divToChaosRate');
+      if (divEx && divEx > 0 && divCh && divCh > 0) return divEx / divCh;
+      return null;
+    }
+
+    function formatHourlyByUnit(exPerHour) {
+      if (!Number.isFinite(exPerHour)) return '—';
+      if (hourlyUnit === 'ex') {
+        return `${fmtSigned(exPerHour, 2)} 崇高 / 時`;
+      }
+      if (hourlyUnit === 'div') {
+        const divEx = getEffectiveDivToEx();
+        if (!divEx || divEx <= 0) return `${fmtSigned(exPerHour, 2)} 崇高 / 時（缺神聖匯率）`;
+        return `${fmtSigned(exPerHour / divEx, 2)} 神聖 / 時`;
+      }
+      if (hourlyUnit === 'chaos') {
+        const chEx = getEffectiveChaosToEx();
+        if (!chEx || chEx <= 0) return `${fmtSigned(exPerHour, 2)} 崇高 / 時（缺混沌匯率）`;
+        return `${fmtSigned(exPerHour / chEx, 1)} 混沌 / 時`;
+      }
+      return `${fmtSigned(exPerHour, 2)} 崇高 / 時`;
+    }
+
+    function initCategoryBar() {
+      const bar = $('catBar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-chip' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          initCategoryBar();
+          renderSearchList();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function onSearchInput() {
+      searchActiveIndex = -1;
+      updateRefRatioBar($('itemInput').value.trim());
+      renderSearchList();
+    }
+
+    function clearSearchInput() {
+      $('itemInput').value = '';
+      searchActiveIndex = -1;
+      updateRefRatioBar('');
+      $('itemInput').focus();
+      renderSearchList();
+    }
+
+    function onSearchKeyDown(e) {
+      const box = $('compactResults');
+      if (e.key === 'Escape') {
+        if ($('itemInput').value.trim() !== '') {
+          e.preventDefault();
+          clearSearchInput();
+        } else {
+          box.classList.remove('show');
+        }
+        return;
+      }
+      if (!box.classList.contains('show') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        renderSearchList();
+      }
+      if (!currentSearchMatches.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchActiveIndex = (searchActiveIndex + 1) % currentSearchMatches.length;
+        renderSearchList(false);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchActiveIndex = (searchActiveIndex - 1 + currentSearchMatches.length) % currentSearchMatches.length;
+        renderSearchList(false);
+      } else if (e.key === 'Enter' && box.classList.contains('show')) {
+        e.preventDefault();
+        const pick = currentSearchMatches[searchActiveIndex >= 0 ? searchActiveIndex : 0];
+        if (pick) selectItem(pick.name, true);
+      }
+    }
+
+    function selectItem(name, allowAutoQuote = false) {
+      $('itemInput').value = name;
+      searchActiveIndex = -1;
+      const found = ITEMS.find(it => it.name === name);
+      const fee = found ? found.baseFee : inferBaseFee(name);
+      $('itemBaseFee').value = fee;
+      $('feeHint').innerHTML = found
+        ? `已選 <span class="hit">${found.name}</span>（${found.categoryLabel}｜基礎費 ${fee}）`
+        : `自訂 <span class="hit">${name}</span>（基礎費 ${fee}）`;
+      $('compactResults').classList.remove('show');
+      updateRefRatioBar(name);
+
+      if (allowAutoQuote && $('autoApplyItemQuote').checked) {
+        const book = readJson(STORAGE_KEYS.ratioBook, {});
+        if (book[name] && book[name].latest) {
+          applyRatioSnapshotToInputs(book[name].latest);
+        }
+      }
+      calcAll();
+      renderPage8Grid();
+    }
+
+    function renderSearchList(resetIndex = true) {
+      if (resetIndex) searchActiveIndex = -1;
+      const q = $('itemInput').value.trim().toLowerCase();
+      const box = $('compactResults');
+      const pool = activeCategory === '全部'
+        ? ITEMS
+        : ITEMS.filter(it => it.categories.includes(activeCategory));
+
+      currentSearchMatches = !q
+        ? pool.slice(0, 30)
+        : pool.filter(it => {
+            if (it.name.toLowerCase().includes(q)) return true;
+            return it.aliases.some(al => al.toLowerCase().includes(q));
+          }).slice(0, 40);
+
+      if (!currentSearchMatches.length) {
+        box.innerHTML = `<div class="compact-row"><span>無符合「${$('itemInput').value}」的品項，可直接保留自訂名稱</span></div>`;
+        box.classList.add('show');
+        return;
+      }
+
+      box.innerHTML = currentSearchMatches.map((it, idx) => `
+        <div class="compact-row ${idx === searchActiveIndex ? 'active-opt' : ''}" onclick="selectItem('${it.name.replace(/'/g, "\\'")}', true)">
+          <span><strong>${it.name}</strong> <span class="compact-meta">[${it.categoryLabel}]</span></span>
+          <span class="compact-meta">基礎費 ${it.baseFee}</span>
+        </div>
+      `).join('');
+      box.classList.add('show');
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrap') && !e.target.closest('#compactResults')) {
+        $('compactResults').classList.remove('show');
+      }
+    });
+
+    function buildCurrentItemSnapshot() {
+      const name = $('itemInput').value.trim() || '未命名品項';
+      const baseFee = Math.max(0, num('itemBaseFee') ?? inferBaseFee(name));
+      return {
+        name,
+        baseFee,
+        buyEx: optNum('buyEx'),
+        sellEx: optNum('sellEx'),
+        buyChaos: optNum('buyChaos'),
+        sellChaos: optNum('sellChaos'),
+        buyDiv: optNum('buyDiv'),
+        sellDiv: optNum('sellDiv')
+      };
+    }
+
+    function applyItemSnapshot(snap) {
+      if (!snap) return;
+      pushQuoteUndo();
+      $('itemInput').value = snap.name;
+      $('itemBaseFee').value = snap.baseFee;
+      $('buyEx').value = snap.buyEx ?? '';
+      $('sellEx').value = snap.sellEx ?? '';
+      $('buyChaos').value = snap.buyChaos ?? '';
+      $('sellChaos').value = snap.sellChaos ?? '';
+      $('buyDiv').value = snap.buyDiv ?? '';
+      $('sellDiv').value = snap.sellDiv ?? '';
+      quoteUpdatedAt = Date.now();
+      updateRefRatioBar(snap.name);
+      calcAll();
+      renderPage8Grid();
+    }
+
+    function getGrid64() {
+      const raw = readJson(STORAGE_KEYS.grid64, []);
+      return Array.from({ length: 64 }, (_, i) => (Array.isArray(raw) && raw[i]) ? raw[i] : null);
+    }
+    function setGrid64(arr) {
+      writeJson(STORAGE_KEYS.grid64, arr.slice(0, 64));
+      renderPage8Grid();
+    }
+    function initPage8Tabs() {
+      const wrap = $('pageTabs8');
+      wrap.innerHTML = '';
+      for (let p = 0; p < 8; p++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-chip' + (p === activeGridPage ? ' active' : '');
+        btn.textContent = `P${p + 1}`;
+        btn.onclick = () => {
+          activeGridPage = p;
+          initPage8Tabs();
+          renderPage8Grid();
+        };
+        wrap.appendChild(btn);
+      }
+    }
+    function saveSlot64(globalIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const grid = getGrid64();
+      grid[globalIdx] = buildCurrentItemSnapshot();
+      setGrid64(grid);
+    }
+    function clearSlot64(globalIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const grid = getGrid64();
+      grid[globalIdx] = null;
+      setGrid64(grid);
+    }
+    function addCurrentToActivePageFavorite() {
+      const start = activeGridPage * 8;
+      const grid = getGrid64();
+      const snap = buildCurrentItemSnapshot();
+      for (let i = start; i < start + 8; i++) {
+        if (!grid[i]) {
+          grid[i] = snap;
+          setGrid64(grid);
+          $('feeHint').innerHTML = `已加入 <span class="hit">P${activeGridPage + 1} 格 #${i + 1}</span>：${snap.name}`;
+          return;
+        }
+      }
+      grid[start] = snap;
+      setGrid64(grid);
+      $('feeHint').innerHTML = `P${activeGridPage + 1} 已滿，已更新 <span class="hit">格 #${start + 1}</span>：${snap.name}`;
+    }
+    function clearCurrentPage8() {
+      const start = activeGridPage * 8;
+      const grid = getGrid64();
+      for (let i = start; i < start + 8; i++) grid[i] = null;
+      setGrid64(grid);
+    }
+    function renderPage8Grid() {
+      const start = activeGridPage * 8;
+      const grid = getGrid64();
+      const curName = $('itemInput').value.trim();
+      $('page8Info').textContent = `P${activeGridPage + 1}`;
+
+      const html = [];
+      for (let offset = 0; offset < 8; offset++) {
+        const gIdx = start + offset;
+        const item = grid[gIdx];
+        if (!item) {
+          html.push(`
+            <div class="pin-slot" onclick="saveSlot64(${gIdx}, event)">
+              <span class="sub">格 #${gIdx + 1}</span>
+            </div>
+          `);
+        } else {
+          const active = item.name === curName ? 'active-pin' : '';
+          html.push(`
+            <div class="pin-slot filled ${active}" onclick="applyItemSnapshot(getGrid64()[${gIdx}])">
+              <div class="pin-main">
+                <div class="pin-name">#${gIdx + 1} ${item.name}</div>
+                <div class="pin-meta">基礎費 ${item.baseFee}</div>
+              </div>
+              <button type="button" class="pin-del" title="存入目前品項" onclick="saveSlot64(${gIdx}, event)">存</button>
+              <button type="button" class="pin-del" title="清除" onclick="clearSlot64(${gIdx}, event)">✕</button>
+            </div>
+          `);
+        }
+      }
+      $('page8Grid').innerHTML = html.join('');
+    }
+
+    function applyRatioExpr() {
+      const expr = $('ratioExprInput').value.trim();
+      const m = expr.match(/^(\d+(?:\.\d+)?)\s*[:\/]\s*(\d+(?:\.\d+)?)$/);
+      if (!m) {
+        $('ratioExprHint').innerHTML = '<span class="neg">格式如 2:12 或 1/6</span>';
+        return;
+      }
+      const left = parseFloat(m[1]);
+      const right = parseFloat(m[2]);
+      if (!(left > 0) || !(right > 0)) {
+        $('ratioExprHint').innerHTML = '<span class="neg">數字需大於 0</span>';
+        return;
+      }
+      const unitVal = right / left;
+      const targetId = $('ratioTargetField').value;
+      pushQuoteUndo();
+      $(targetId).value = Number(unitVal.toFixed(6));
+      $('ratioExprHint').innerHTML = `<span class="hit">＝ ${fmt(unitVal, 4)}</span>`;
+      onQuoteInput();
+    }
+
+    function onExchangeRateInput(fieldId) {
+      if (fieldId === 'divToChaosRate') {
+        manualDivToChaos = $('divToChaosRate').value.trim() !== '';
+      }
+      saveCurrentRatesToLeague($('leagueSelect').value);
+      syncDerivedExchangeRateHint();
+      calcAll();
+    }
+
+    function syncDerivedExchangeRateHint() {
+      const divEx = num('divToExRate');
+      const chEx = num('chaosToExRate');
+      const divChInput = $('divToChaosRate');
+      const hintEl = $('rateCalcHint');
+
+      if (divEx && divEx > 0 && chEx && chEx > 0) {
+        const derivedDivToChaos = divEx / chEx;
+        if (!manualDivToChaos && divChInput.value.trim() === '') {
+          divChInput.placeholder = `參考：${fmt(derivedDivToChaos, 2)}`;
+        }
+        hintEl.innerHTML = `參考：1 神聖 ≈ <span class="hit">${fmt(derivedDivToChaos, 2)}</span> 混沌（手填優先）`;
+      } else {
+        if (!manualDivToChaos) divChInput.placeholder = '留白可參考換算，手填優先';
+        hintEl.textContent = '填兩格後，第三格留白顯示參考值（手填優先）';
+      }
+    }
+
+    function pushQuoteUndo() {
+      quoteUndoStack.push({
+        buyEx: $('buyEx').value,
+        sellEx: $('sellEx').value,
+        buyChaos: $('buyChaos').value,
+        sellChaos: $('sellChaos').value,
+        buyDiv: $('buyDiv').value,
+        sellDiv: $('sellDiv').value
+      });
+      if (quoteUndoStack.length > 20) quoteUndoStack.shift();
+    }
+
+    function undoQuotes() {
+      const prev = quoteUndoStack.pop();
+      if (!prev) return;
+      $('buyEx').value = prev.buyEx;
+      $('sellEx').value = prev.sellEx;
+      $('buyChaos').value = prev.buyChaos;
+      $('sellChaos').value = prev.sellChaos;
+      $('buyDiv').value = prev.buyDiv;
+      $('sellDiv').value = prev.sellDiv;
+      quoteUpdatedAt = Date.now();
+      calcAll();
+    }
+
+    function markQuoteFresh() {
+      quoteUpdatedAt = Date.now();
+      calcAll();
+    }
+
+    function onQuoteInput() {
+      quoteUpdatedAt = Date.now();
+      maybeRecordRatioSnapshot();
+      calcAll();
+    }
+
+    function getCompleteQuotePairs() {
+      const pairs = [];
+      const bEx = optNum('buyEx'), sEx = optNum('sellEx');
+      if (bEx !== null && sEx !== null && bEx > 0 && sEx > 0) pairs.push({ curr: 'ex', buy: bEx, sell: sEx });
+      const bCh = optNum('buyChaos'), sCh = optNum('sellChaos');
+      if (bCh !== null && sCh !== null && bCh > 0 && sCh > 0) pairs.push({ curr: 'chaos', buy: bCh, sell: sCh });
+      const bDv = optNum('buyDiv'), sDv = optNum('sellDiv');
+      if (bDv !== null && sDv !== null && bDv > 0 && sDv > 0) pairs.push({ curr: 'div', buy: bDv, sell: sDv });
+      return pairs;
+    }
+
+    function maybeRecordRatioSnapshot() {
+      const itemName = $('itemInput').value.trim();
+      if (!itemName) return;
+      const pairs = getCompleteQuotePairs();
+      if (!pairs.length) return;
+
+      const sig = `${itemName}|${pairs.map(p => `${p.curr}:${p.buy}/${p.sell}`).join(';')}`;
+      if (sig === lastAutoRecordedRatioKey) return;
+
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      const entry = book[itemName] || { locked: false, latest: null, history: [] };
+      if (entry.locked) return;
+
+      const snap = {
+        date: todayKey(),
+        time: nowTimeStr(),
+        buyEx: optNum('buyEx'),
+        sellEx: optNum('sellEx'),
+        buyChaos: optNum('buyChaos'),
+        sellChaos: optNum('sellChaos'),
+        buyDiv: optNum('buyDiv'),
+        sellDiv: optNum('sellDiv')
+      };
+
+      const prevLatest = entry.latest;
+      if (prevLatest) {
+        lastRatioOverwriteBackup = { itemName, prevLatest: { ...prevLatest } };
+        const changedDay = prevLatest.date !== snap.date;
+        const p0 = pairs[0];
+        const prevBuy = prevLatest[`buy${p0.curr.charAt(0).toUpperCase() + p0.curr.slice(1)}`];
+        const diffPct = prevBuy && prevBuy > 0 ? Math.abs(p0.buy - prevBuy) / prevBuy : 0;
+        if (changedDay || diffPct >= 0.03) {
+          entry.history.unshift(prevLatest);
+          entry.history = entry.history.slice(0, 15);
+        }
+      }
+
+      entry.latest = snap;
+      book[itemName] = entry;
+      writeJson(STORAGE_KEYS.ratioBook, book);
+      lastAutoRecordedRatioKey = sig;
+      if (!selectedRatioItemName) selectedRatioItemName = itemName;
+      updateRefRatioBar(itemName);
+      renderRatioDrawer();
+    }
+
+    function applyRatioSnapshotToInputs(snap) {
+      if (!snap) return;
+      pushQuoteUndo();
+      $('buyEx').value = snap.buyEx ?? '';
+      $('sellEx').value = snap.sellEx ?? '';
+      $('buyChaos').value = snap.buyChaos ?? '';
+      $('sellChaos').value = snap.sellChaos ?? '';
+      $('buyDiv').value = snap.buyDiv ?? '';
+      $('sellDiv').value = snap.sellDiv ?? '';
+      quoteUpdatedAt = Date.now();
+      calcAll();
+    }
+
+    function undoLastRatioOverwrite() {
+      if (!lastRatioOverwriteBackup) return;
+      const { itemName, prevLatest } = lastRatioOverwriteBackup;
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      if (!book[itemName]) return;
+      book[itemName].latest = prevLatest;
+      writeJson(STORAGE_KEYS.ratioBook, book);
+      lastRatioOverwriteBackup = null;
+      renderRatioDrawer();
+    }
+
+    function toggleLockSelectedRatio() {
+      if (!selectedRatioItemName) return;
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      if (!book[selectedRatioItemName]) return;
+      book[selectedRatioItemName].locked = !book[selectedRatioItemName].locked;
+      writeJson(STORAGE_KEYS.ratioBook, book);
+      renderRatioDrawer();
+    }
+
+    function applySelectedRatioToMain() {
+      if (!selectedRatioItemName) return;
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      const entry = book[selectedRatioItemName];
+      if (!entry || !entry.latest) return;
+      $('itemInput').value = selectedRatioItemName;
+      const found = ITEMS.find(it => it.name === selectedRatioItemName);
+      $('itemBaseFee').value = found ? found.baseFee : inferBaseFee(selectedRatioItemName);
+      updateRefRatioBar(selectedRatioItemName);
+      applyRatioSnapshotToInputs(entry.latest);
+    }
+
+    function renderRatioDrawer() {
+      const book = readJson(STORAGE_KEYS.ratioBook, {});
+      const names = Object.keys(book);
+      const listEl = $('ratioItemList');
+      const titleEl = $('ratioDetailTitle');
+      const bodyEl = $('ratioDetailBody');
+      const btnApply = $('btnApplyRatioRow');
+
+      $('ratioGuardStatus').textContent = lastRatioOverwriteBackup
+        ? `可還原：${lastRatioOverwriteBackup.itemName}`
+        : '同日不洗版，跨日或波動 ≥3% 留痕';
+
+      if (!names.length) {
+        listEl.innerHTML = '<div class="hint" style="padding:10px;">尚無完整買賣報價紀錄</div>';
+        titleEl.textContent = '請先填寫任一幣別的買入＋賣出價';
+        bodyEl.textContent = '同一幣別買賣價都填妥後會自動寫入。';
+        btnApply.disabled = true;
+        return;
+      }
+
+      if (!selectedRatioItemName || !book[selectedRatioItemName]) {
+        selectedRatioItemName = names[0];
+      }
+
+      listEl.innerHTML = names.map(n => {
+        const st = book[n];
+        const active = n === selectedRatioItemName ? 'active' : '';
+        return `
+          <div class="ratio-item ${active}" onclick="selectedRatioItemName='${n.replace(/'/g, "\\'")}'; renderRatioDrawer();">
+            <span>${n} ${st.locked ? '🔒' : ''}</span>
+            <span class="sub">${st.latest ? st.latest.date.slice(5) : ''}</span>
+          </div>
+        `;
+      }).join('');
+
+      const cur = book[selectedRatioItemName];
+      btnApply.disabled = !cur || !cur.latest;
+      titleEl.textContent = `${selectedRatioItemName} ${cur.locked ? '（已鎖定）' : ''}`;
+
+      const fmtSnap = s => !s ? '—' : [
+        s.buyEx != null || s.sellEx != null ? `崇高 ${s.buyEx ?? '—'} / ${s.sellEx ?? '—'}` : '',
+        s.buyChaos != null || s.sellChaos != null ? `混沌 ${s.buyChaos ?? '—'} / ${s.sellChaos ?? '—'}` : '',
+        s.buyDiv != null || s.sellDiv != null ? `神聖 ${s.buyDiv ?? '—'} / ${s.sellDiv ?? '—'}` : ''
+      ].filter(Boolean).join(' ｜ ');
+
+      const histRows = (cur.history || []).map(h => `
+        <tr>
+          <td>${h.date} ${h.time || ''}</td>
+          <td>${fmtSnap(h)}</td>
+        </tr>
+      `).join('');
+
+      bodyEl.innerHTML = `
+        <div style="margin-top:6px;"><strong>最新（${cur.latest ? `${cur.latest.date} ${cur.latest.time || ''}` : '—'}）：</strong>${fmtSnap(cur.latest)}</div>
+        ${histRows ? `
+          <table class="hist-table">
+            <thead><tr><th>時間</th><th>買 / 賣報價</th></tr></thead>
+            <tbody>${histRows}</tbody>
+          </table>
+        ` : '<div class="hint">尚無歷史留痕</div>'}
+      `;
+    }
+
+    function toggleDrawer(which) {
+      const map = { help: 'drawerHelp', ratio: 'drawerRatio', tx: 'drawerTx', paste: 'drawerPaste' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = $(id);
+        if (k === which) el.classList.toggle('open');
+        else el.classList.remove('open');
+      });
+      if (which === 'ratio') renderRatioDrawer();
+      if (which === 'tx') renderTxDrawer();
+    }
+
+    function toExValue(amount, curr) {
+      if (!Number.isFinite(amount) || amount === 0) return 0;
+      if (curr === 'ex') return amount;
+      const divToEx = getEffectiveDivToEx();
+      const chaosToEx = getEffectiveChaosToEx();
+
+      if (curr === 'div') {
+        return divToEx && divToEx > 0 ? amount * divToEx : null;
+      }
+      if (curr === 'chaos') {
+        return chaosToEx && chaosToEx > 0 ? amount * chaosToEx : null;
+      }
+      return null;
+    }
+
+    function convertBetweenCurrs(amount, fromCurr, toCurr) {
+      if (!Number.isFinite(amount) || amount <= 0) return 0;
+      if (fromCurr === toCurr) return amount;
+      const exAmt = toExValue(amount, fromCurr);
+      if (exAmt === null) return null;
+      if (toCurr === 'ex') return exAmt;
+      if (toCurr === 'div') {
+        const divEx = getEffectiveDivToEx();
+        return divEx && divEx > 0 ? exAmt / divEx : null;
+      }
+      if (toCurr === 'chaos') {
+        const chEx = getEffectiveChaosToEx();
+        return chEx && chEx > 0 ? exAmt / chEx : null;
+      }
+      return null;
+    }
+
+    function computeShortageSwapPlan(buyCurr, totalNeededBuyAmt) {
+      const holdVal = optNum(CURR_META[buyCurr].inputId);
+      if (holdVal === null) {
+        return { needed: totalNeededBuyAmt, shortage: 0, swapFeeGold: 0, swapCostEx: 0, note: '' };
+      }
+      const shortage = Math.max(0, totalNeededBuyAmt - holdVal);
+      if (shortage <= 0) {
+        return { needed: totalNeededBuyAmt, shortage: 0, swapFeeGold: 0, swapCostEx: 0, note: '' };
+      }
+
+      const swapFeeGold = Math.round(shortage * CURR_META[buyCurr].unitFee);
+      const candidates = CURR_ORDER.filter(c => c !== buyCurr);
+      const options = [];
+
+      candidates.forEach(srcCurr => {
+        const srcHold = optNum(CURR_META[srcCurr].inputId);
+        const srcNeeded = convertBetweenCurrs(shortage, buyCurr, srcCurr);
+        const swapCostEx = toExValue(shortage, buyCurr) ?? 0;
+        const enough = srcHold === null || (srcNeeded !== null && srcHold >= srcNeeded);
+
+        options.push({
+          srcCurr,
+          srcShort: CURR_META[srcCurr].short,
+          enough,
+          srcNeeded,
+          swapFeeGold,
+          swapCostEx
+        });
+      });
+
+      const feasible = options.filter(o => o.enough);
+      const pool = feasible.length ? feasible : options;
+      pool.sort((a, b) => (a.swapCostEx - b.swapCostEx) || ((a.srcNeeded ?? Infinity) - (b.srcNeeded ?? Infinity)));
+      const best = pool[0];
+
+      const shortFmt = fmt(shortage, 2);
+      const targetShort = CURR_META[buyCurr].short;
+      const note = `缺 ${shortFmt}${targetShort}，${best.srcShort}換${targetShort}（+${swapFeeGold}金幣）`;
+
+      return {
+        needed: totalNeededBuyAmt,
+        shortage,
+        swapFeeGold,
+        swapCostEx: best.swapCostEx * 0.015,
+        note
+      };
+    }
+
+    function getBuyUnitPrice(curr) {
+      const cap = curr.charAt(0).toUpperCase() + curr.slice(1);
+      const val = optNum(`buy${cap}`);
+      return (val !== null && val > 0) ? val : null;
+    }
+
+    function getSellUnitPrice(curr) {
+      const cap = curr.charAt(0).toUpperCase() + curr.slice(1);
+      const val = optNum(`sell${cap}`);
+      return (val !== null && val > 0) ? val : null;
+    }
+
+    function buildMatrix3x3() {
+      const qty = Math.max(0.0001, num('qty') || 1);
+      const itemBaseFee = Math.max(0, num('itemBaseFee') || 0);
+      const estMin = Math.max(0.5, num('estMinutes') || 5);
+      const holdGold = optNum('holdGold');
+
+      const cells = [];
+      CURR_ORDER.forEach(buyCurr => {
+        CURR_ORDER.forEach(sellCurr => {
+          const id = `${buyCurr}_${sellCurr}`;
+          const bLabel = CURR_META[buyCurr].short;
+          const sLabel = CURR_META[sellCurr].short;
+          const title = `${bLabel}買${sLabel}賣`;
+          const isSame = buyCurr === sellCurr;
+          const kindLabel = isSame ? `${bLabel}→${sLabel} 同幣` : `${bLabel}→${sLabel} 跨幣`;
+
+          const buyPrice = getBuyUnitPrice(buyCurr);
+          const sellPrice = getSellUnitPrice(sellCurr);
+          const totalBuyAmt = buyPrice !== null ? buyPrice * qty : null;
+          const totalSellAmt = sellPrice !== null ? sellPrice * qty : null;
+          const buyExCost = totalBuyAmt !== null ? toExValue(totalBuyAmt, buyCurr) : null;
+          const sellExRev = totalSellAmt !== null ? toExValue(totalSellAmt, sellCurr) : null;
+
+          const swapPlan = totalBuyAmt !== null
+            ? computeShortageSwapPlan(buyCurr, totalBuyAmt)
+            : { shortage: 0, swapFeeGold: 0, swapCostEx: 0, note: '' };
+
+          const itemFeeGold = itemBaseFee * qty;
+          const sellRecvFeeGold = totalSellAmt !== null ? Math.round(totalSellAmt * CURR_META[sellCurr].unitFee) : 0;
+          const roundGold = itemFeeGold + swapPlan.swapFeeGold + sellRecvFeeGold;
+          const cycles = holdGold !== null && roundGold > 0 ? Math.floor(holdGold / roundGold) : null;
+
+          if (buyExCost === null || sellExRev === null) {
+            cells.push({
+              id, title, kindLabel, buyCurr, sellCurr,
+              ready: false, netEx: null, roundGold, cycles, profitPerHr: null, score: -Infinity,
+              swapNote: swapPlan.note
+            });
+            return;
+          }
+
+          const netEx = (sellExRev - buyExCost) - swapPlan.swapCostEx;
+          const profitPerHr = netEx / (estMin / 60);
+          const goldPen = roundGold / 100;
+          const spreadRatio = Math.abs(sellExRev - buyExCost) / Math.max(buyExCost, 0.0001);
+          const riskPen = (isSame ? spreadRatio * 10 : spreadRatio * 22 + 3);
+          const timePen = estMin * 1.5;
+
+          const score = netEx - (
+            goldPen * WEIGHTS.gold +
+            riskPen * WEIGHTS.risk +
+            timePen * WEIGHTS.time
+          );
+
+          cells.push({
+            id, title, kindLabel, buyCurr, sellCurr,
+            ready: true, netEx, roundGold, cycles, profitPerHr, score,
+            swapNote: swapPlan.note
+          });
+        });
+      });
+
+      const readyList = cells.filter(c => c.ready).sort((a, b) => b.score - a.score);
+      const bestId = readyList.length ? readyList[0].id : null;
+      return { cells, readyList, bestId };
+    }
+
+    function hasFractionalQuote(val) {
+      return val !== null && Number.isFinite(val) && Math.abs(val - Math.round(val)) > 1e-6;
+    }
+
+    function calcAll() {
+      syncDerivedExchangeRateHint();
+      const { cells, readyList, bestId } = buildMatrix3x3();
+      const qty = Math.max(0.0001, num('qty') || 1);
+      const itemName = $('itemInput').value.trim() || '未命名品項';
+      const itemBaseFee = Math.max(0, num('itemBaseFee') || 0);
+      const holdGold = optNum('holdGold');
+
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - quoteUpdatedAt) / 1000));
+      const isExpired = elapsedSec >= EXPIRE_WARN_SEC;
+      const freshBar = $('freshBar');
+      freshBar.className = 'fresh-bar ' + (isExpired ? 'stale' : 'ok');
+      $('freshTimerText').textContent = isExpired
+        ? `⚠️ 報價已過一陣子（${elapsedSec} 秒），可能已失效，請確認當下市集價格`
+        : `⏱️ 報價剛更新（${elapsedSec} 秒前）`;
+
+      const bEx = getBuyUnitPrice('ex'), sEx = getSellUnitPrice('ex');
+      const bCh = getBuyUnitPrice('chaos'), sCh = getSellUnitPrice('chaos');
+      const bDv = getBuyUnitPrice('div'), sDv = getSellUnitPrice('div');
+
+      const fracList = [];
+      if (hasFractionalQuote(bEx)) fracList.push(`崇高買入 ${fmt(bEx, 2)}`);
+      if (hasFractionalQuote(sEx)) fracList.push(`崇高賣出 ${fmt(sEx, 2)}`);
+      if (hasFractionalQuote(bCh)) fracList.push(`混沌買入 ${fmt(bCh, 2)}`);
+      if (hasFractionalQuote(sCh)) fracList.push(`混沌賣出 ${fmt(sCh, 2)}`);
+      if (hasFractionalQuote(bDv)) fracList.push(`神聖買入 ${fmt(bDv, 2)}`);
+      if (hasFractionalQuote(sDv)) fracList.push(`神聖賣出 ${fmt(sDv, 2)}`);
+
+      const fracBox = $('fracTipBox');
+      if (fracList.length) {
+        fracBox.style.display = 'block';
+        fracBox.innerHTML = `小數單價提示（${fracList.join('、')}）：單價非整數時，實戰若需一次收 2 顆或湊整份數才能成交，建議將上方「試算單次份數」改為對應整數份數（如 2）。`;
+      } else {
+        fracBox.style.display = 'none';
+      }
+
+      const beParts = [];
+      if (bEx !== null) beParts.push(`崇高賣≥${fmt(bEx, 2)}`);
+      if (bCh !== null) beParts.push(`混沌賣≥${fmt(bCh, 2)}`);
+      if (bDv !== null) beParts.push(`神聖賣≥${fmt(bDv, 2)}`);
+      $('breakEvenInfo').textContent = beParts.length
+        ? `保本參考：${beParts.join('｜')}`
+        : '保本參考：填入買入價後顯示';
+
+      if (!readyList.length) {
+        $('outputBox').innerHTML = `<div class="verdict" style="color:var(--muted);">填入匯率與至少一組買／賣報價開始試算</div>`;
+        $('diagBanner').textContent = '瓶頸診斷：缺少完整買賣報價或換算匯率';
+      } else {
+        const best = readyList[0];
+        if (!selectedStrategyId || !cells.some(c => c.id === selectedStrategyId && c.ready)) {
+          selectedStrategyId = bestId;
+        }
+        const focus = cells.find(c => c.id === selectedStrategyId && c.ready) || best;
+
+        const bottle = holdGold !== null && holdGold < focus.roundGold
+          ? `金幣不足（${Math.floor(holdGold)} < ${Math.round(focus.roundGold)}）`
+          : (holdGold !== null ? `可跑 ${focus.cycles} 輪` : '金幣不限');
+        const swapInfo = focus.swapNote ? `｜${focus.swapNote}` : '';
+        $('diagBanner').innerHTML = `瓶頸診斷：最佳 <strong>${best.title}</strong>（<span class="${best.netEx >= 0 ? 'pos' : 'neg'}">${fmtSigned(best.netEx, 2)} 崇高</span>）｜${bottle}${swapInfo}`;
+
+        $('outputBox').innerHTML = `
+          <div class="verdict ${focus.netEx >= 0 ? 'pos' : 'neg'}">
+            ${itemName}（${qty} 份）— ${focus.title}：${fmtSigned(focus.netEx, 2)} 崇高
+          </div>
+          <div class="line">
+            <span>單輪金幣（目標 ${itemBaseFee * qty}＋缺幣換匯＋賣出換回）</span>
+            <span>${Math.round(focus.roundGold)} 金幣${focus.cycles !== null ? `（${focus.cycles} 輪）` : ''}</span>
+          </div>
+          <div class="line">
+            <span>時薪估算</span>
+            <div class="row-bar" style="gap:8px;">
+              <strong>${formatHourlyByUnit(focus.profitPerHr)}</strong>
+              <span class="unit-pill-group">
+                <button type="button" class="unit-pill ${hourlyUnit === 'ex' ? 'active' : ''}" onclick="setHourlyUnit('ex')">崇高</button>
+                <button type="button" class="unit-pill ${hourlyUnit === 'div' ? 'active' : ''}" onclick="setHourlyUnit('div')">神聖</button>
+                <button type="button" class="unit-pill ${hourlyUnit === 'chaos' ? 'active' : ''}" onclick="setHourlyUnit('chaos')">混沌</button>
+              </span>
+            </div>
+          </div>
+          ${focus.swapNote ? `<div class="hint"><span class="warn">缺幣換匯：</span>${focus.swapNote}</div>` : ''}
+        `;
+      }
+
+      const refGold = readyList.length ? Math.round(readyList[0].roundGold) : Math.round(itemBaseFee * qty);
+      $('prepHint').textContent = `最佳單輪金幣約 ${refGold}（含目標費、缺幣換匯與賣出換回手續費）`;
+
+      $('matrix3x3').innerHTML = cells.map(c => {
+        if (!c.ready) {
+          return `
+            <div class="cell-3x3">
+              <div class="cell-head"><span>${c.title}</span></div>
+              <div class="cell-line"><span class="sub">預估淨利</span><span class="sub">待填報價／匯率</span></div>
+              <div class="cell-line"><span class="sub">單輪金幣</span><span>${Math.round(c.roundGold)}</span></div>
+              <div class="cell-sub">${c.kindLabel}${c.swapNote ? `｜${c.swapNote}` : ''}</div>
+            </div>
+          `;
+        }
+        const isBest = c.id === bestId;
+        const isLoss = c.netEx < 0;
+        return `
+          <div class="cell-3x3 ${isBest ? 'best' : ''} ${isLoss ? 'loss' : ''}" onclick="selectedStrategyId='${c.id}'; calcAll();">
+            <div class="cell-head">
+              <span>${c.title}</span>
+              ${isBest ? '<span class="badge-best">最佳</span>' : ''}
+            </div>
+            <div class="cell-line"><span>預估淨利</span><strong class="${c.netEx >= 0 ? 'pos' : 'neg'}">${fmtSigned(c.netEx, 2)} 崇高</strong></div>
+            <div class="cell-line"><span>單輪金幣</span><span>${Math.round(c.roundGold)}${c.cycles !== null ? ` (${c.cycles}輪)` : ''}</span></div>
+            <div class="cell-sub">${c.kindLabel}｜${fmtSigned(c.profitPerHr, 1)}崇高/時${c.swapNote ? `<br><span class="warn">${c.swapNote}</span>` : ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCurrentToWatchlist() {
+      const { readyList } = buildMatrix3x3();
+      const best = readyList[0];
+      const estMin = Math.max(0.5, num('estMinutes') || 5);
+      const name = $('itemInput').value.trim() || '未命名品項';
+      const list = readJson(STORAGE_KEYS.watchlist, []);
+      const row = {
+        name,
+        baseFee: Math.max(0, num('itemBaseFee') || 0),
+        qty: Math.max(0.0001, num('qty') || 1),
+        bestRoute: best ? best.title : '—',
+        netEx: best ? best.netEx : 0,
+        profitPerHr: best ? best.profitPerHr : 0,
+        roundGold: best ? best.roundGold : 0,
+        updatedAt: Date.now(),
+        estMin,
+        buyEx: optNum('buyEx'),
+        sellEx: optNum('sellEx'),
+        buyChaos: optNum('buyChaos'),
+        sellChaos: optNum('sellChaos'),
+        buyDiv: optNum('buyDiv'),
+        sellDiv: optNum('sellDiv')
+      };
+      const idx = list.findIndex(x => x.name === name);
+      if (idx >= 0) list[idx] = row;
+      else {
+        if (list.length >= 8) list.shift();
+        list.push(row);
+      }
+      writeJson(STORAGE_KEYS.watchlist, list);
+      renderWatchlist();
+    }
+
+    function clearWatchlist() {
+      writeJson(STORAGE_KEYS.watchlist, []);
+      renderWatchlist();
+    }
+
+    function loadWatchRowByName(name) {
+      const list = readJson(STORAGE_KEYS.watchlist, []);
+      const r = list.find(x => x.name === name);
+      if (!r) return;
+      pushQuoteUndo();
+      $('itemInput').value = r.name;
+      $('itemBaseFee').value = r.baseFee;
+      $('qty').value = r.qty;
+      $('buyEx').value = r.buyEx ?? '';
+      $('sellEx').value = r.sellEx ?? '';
+      $('buyChaos').value = r.buyChaos ?? '';
+      $('sellChaos').value = r.sellChaos ?? '';
+      $('buyDiv').value = r.buyDiv ?? '';
+      $('sellDiv').value = r.sellDiv ?? '';
+      quoteUpdatedAt = r.updatedAt || Date.now();
+      updateRefRatioBar(r.name);
+      calcAll();
+    }
+
+    function renderWatchlist() {
+      const list = readJson(STORAGE_KEYS.watchlist, []);
+      const wrap = $('watchlistContainer');
+      if (!list.length) {
+        wrap.innerHTML = '尚未加入品項。';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="scan-table">
+          <thead>
+            <tr>
+              <th>品項</th>
+              <th>最佳路線</th>
+              <th>淨利</th>
+              <th>時薪</th>
+              <th>金幣</th>
+              <th>狀態</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(r => {
+              const sec = Math.max(0, Math.floor((Date.now() - (r.updatedAt || Date.now())) / 1000));
+              const expired = sec >= EXPIRE_WARN_SEC;
+              return `
+                <tr class="scan-row" onclick="loadWatchRowByName('${r.name.replace(/'/g, "\\'")}')">
+                  <td><strong>${r.name}</strong> ×${r.qty}</td>
+                  <td>${r.bestRoute}</td>
+                  <td class="${r.netEx >= 0 ? 'pos' : 'neg'}"><strong>${fmtSigned(r.netEx, 2)}</strong></td>
+                  <td>${formatHourlyByUnit(r.profitPerHr || 0)}</td>
+                  <td>${Math.round(r.roundGold)}</td>
+                  <td class="${expired ? 'warn' : 'pos'}">${expired ? `已過 ${sec}s（請確認）` : `${sec}s 前`}</td>
+                  <td><button type="button" class="pin-del" onclick="event.stopPropagation(); removeWatchRowByName('${r.name.replace(/'/g, "\\'")}');">✕</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function removeWatchRowByName(name) {
+      const list = readJson(STORAGE_KEYS.watchlist, []);
+      writeJson(STORAGE_KEYS.watchlist, list.filter(x => x.name !== name));
+      renderWatchlist();
+    }
+
+    function recordCurrentTrade() {
+      const { readyList } = buildMatrix3x3();
+      if (!readyList.length) return;
+      const focus = readyList.find(c => c.id === selectedStrategyId) || readyList[0];
+      const logs = readJson(STORAGE_KEYS.txLogs, []);
+      logs.unshift({
+        time: `${todayKey()} ${nowTimeStr()}`,
+        item: $('itemInput').value.trim() || '未命名品項',
+        qty: Math.max(0.0001, num('qty') || 1),
+        route: focus.title,
+        netEx: focus.netEx,
+        gold: Math.round(focus.roundGold)
+      });
+      writeJson(STORAGE_KEYS.txLogs, logs.slice(0, 50));
+      renderTxDrawer();
+      $('diagBanner').innerHTML = `<span class="hit">已記錄：${$('itemInput').value.trim() || '未命名品項'}（${fmtSigned(focus.netEx, 2)} 崇高）</span>`;
+    }
+
+    function clearTxLogs() {
+      writeJson(STORAGE_KEYS.txLogs, []);
+      renderTxDrawer();
+    }
+
+    function renderTxDrawer() {
+      const logs = readJson(STORAGE_KEYS.txLogs, []);
+      const totalNet = logs.reduce((acc, r) => acc + (Number(r.netEx) || 0), 0);
+      $('txSummaryText').textContent = `累計 ${logs.length} 筆｜總淨利 ${fmtSigned(totalNet, 2)} 崇高`;
+      const cont = $('txListContainer');
+      if (!logs.length) {
+        cont.innerHTML = '尚無成交紀錄。';
+        return;
+      }
+      cont.innerHTML = `
+        <table class="hist-table">
+          <thead>
+            <tr><th>時間</th><th>品項</th><th>路線</th><th>金幣</th><th>淨利</th></tr>
+          </thead>
+          <tbody>
+            ${logs.map(r => `
+              <tr>
+                <td>${r.time}</td>
+                <td><strong>${r.item}</strong> ×${r.qty}</td>
+                <td>${r.route}</td>
+                <td>${r.gold}</td>
+                <td class="${r.netEx >= 0 ? 'pos' : 'neg'}"><strong>${fmtSigned(r.netEx, 2)} 崇高</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function collectState() {
+      const ids = [
+        'itemInput', 'itemBaseFee', 'qty',
+        'leagueSelect',
+        'divToExRate', 'chaosToExRate', 'divToChaosRate',
+        'rateJsonUrl', 'rateSyncMinutes',
+        'holdDiv', 'holdChaos', 'holdEx', 'holdGold',
+        'buyEx', 'sellEx', 'buyChaos', 'sellChaos', 'buyDiv', 'sellDiv',
+        'estMinutes'
+      ];
+      const data = { manualDivToChaos, hourlyUnit, autoRateUpdate: $('autoRateUpdate').checked };
+      ids.forEach(id => { data[id] = $(id).value; });
+      return data;
+    }
+
+    function applyState(data) {
+      if (!data) return;
+      if (data.leagueSelect) rebuildLeagueOptions([data.leagueSelect], data.leagueSelect);
+      Object.entries(data).forEach(([id, val]) => {
+        if (id === 'manualDivToChaos') {
+          manualDivToChaos = Boolean(val);
+        } else if (id === 'hourlyUnit') {
+          hourlyUnit = ['ex', 'div', 'chaos'].includes(val) ? val : 'ex';
+        } else if (id === 'autoRateUpdate') {
+          $('autoRateUpdate').checked = Boolean(val);
+        } else if ($(id) !== null && val !== undefined) {
+          $(id).value = val;
+        }
+      });
+      if (!$('rateJsonUrl').value.trim()) {
+        $('rateJsonUrl').value = DEFAULT_RATE_URL;
+      }
+      try { localStorage.setItem(STORAGE_KEYS.selectedLeague, $('leagueSelect').value); } catch (_) {}
+      saveCurrentRatesToLeague($('leagueSelect').value);
+      quoteUpdatedAt = Date.now();
+      updateRefRatioBar($('itemInput').value.trim());
+      onAutoRateToggle();
+      renderPage8Grid();
+      calcAll();
+    }
+
+    function saveSlot(n) {
+      writeJson(STORAGE_KEYS[`slot${n}`], collectState());
+      $('diagBanner').innerHTML = `<span class="hit">已存入槽位 ${n}</span>`;
+    }
+
+    function loadSlot(n) {
+      const data = readJson(STORAGE_KEYS[`slot${n}`], null);
+      if (!data) {
+        $('diagBanner').innerHTML = `<span class="warn">槽位 ${n} 尚無存檔</span>`;
+        return;
+      }
+      applyState(data);
+      $('diagBanner').innerHTML = `<span class="hit">已載入槽位 ${n}</span>`;
+    }
+
+    function resetAll() {
+      manualDivToChaos = false;
+      hourlyUnit = 'ex';
+      applyState({
+        itemInput: '',
+        itemBaseFee: '1000',
+        qty: '1',
+        leagueSelect: 'Runes of Aldur',
+        divToExRate: '',
+        chaosToExRate: '',
+        divToChaosRate: '',
+        rateJsonUrl: DEFAULT_RATE_URL,
+        rateSyncMinutes: '5',
+        autoRateUpdate: true,
+        holdDiv: '',
+        holdChaos: '',
+        holdEx: '',
+        holdGold: '',
+        buyEx: '',
+        sellEx: '',
+        buyChaos: '',
+        sellChaos: '',
+        buyDiv: '',
+        sellDiv: '',
+        estMinutes: '5'
+      });
+    }
+
+    function parseAndApplyText() {
+      const txt = $('aiPasteInput').value || '';
+      if (!txt.trim()) return;
+      let hitCount = 0;
+
+      const mItem = txt.match(/(?:品項|物品|名稱)\s*[:=：]\s*([^\n\r,，]+)/i);
+      if (mItem) {
+        const name = mItem[1].trim();
+        $('itemInput').value = name;
+        const found = ITEMS.find(it => it.name === name);
+        $('itemBaseFee').value = found ? found.baseFee : inferBaseFee(name);
+        updateRefRatioBar(name);
+        hitCount++;
+      }
+
+      const mFee = txt.match(/(?:基礎費|手續費)\s*[:=：]\s*(\d+(?:\.\d+)?)/i);
+      if (mFee) { $('itemBaseFee').value = mFee[1]; hitCount++; }
+
+      const mQty = txt.match(/(?:份數|數量)\s*[:=：]\s*(\d+(?:\.\d+)?)/i);
+      if (mQty) { $('qty').value = mQty[1]; hitCount++; }
+
+      const mMin = txt.match(/(?:耗時|單輪耗時)\s*[:=：]\s*(\d+(?:\.\d+)?)/i);
+      if (mMin) { $('estMinutes').value = mMin[1]; hitCount++; }
+
+      const mDivEx = txt.match(/(?:1\s*神聖\s*[=＝:：]\s*|div(?:ine)?\s*(?:to\s*ex)?\s*[:=：]\s*)(\d+(?:\.\d+)?)(?!\s*混沌)/i);
+      if (mDivEx) { $('divToExRate').value = mDivEx[1]; hitCount++; }
+
+      const mChEx = txt.match(/(?:1\s*混沌\s*[=＝:：]\s*|chaos\s*(?:to\s*ex)?\s*[:=：]\s*)(\d+(?:\.\d+)?)/i);
+      if (mChEx) { $('chaosToExRate').value = mChEx[1]; hitCount++; }
+
+      const mDivCh = txt.match(/(?:1\s*神聖\s*[=＝:：]\s*(\d+(?:\.\d+)?)\s*混沌|神聖\s*\/\s*混沌\s*[:=：]\s*(\d+(?:\.\d+)?))/i);
+      if (mDivCh) {
+        $('divToChaosRate').value = mDivCh[1] || mDivCh[2];
+        manualDivToChaos = true;
+        hitCount++;
+      }
+
+      const fieldPatterns = [
+        ['holdDiv', /(?:身上神聖|神聖庫存)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['holdChaos', /(?:身上混沌|混沌庫存)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['holdEx', /(?:身上崇高|崇高庫存)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['holdGold', /(?:身上金幣|金幣庫存)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['buyEx', /(?:崇高買入|buy\s*ex)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['sellEx', /(?:崇高賣出|sell\s*ex)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['buyChaos', /(?:混沌買入|buy\s*chaos)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['sellChaos', /(?:混沌賣出|sell\s*chaos)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['buyDiv', /(?:神聖買入|buy\s*div)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i],
+        ['sellDiv', /(?:神聖賣出|sell\s*div)\s*[:=：]?\s*(\d+(?:\.\d+)?)/i]
+      ];
+      fieldPatterns.forEach(([id, re]) => {
+        const m = txt.match(re);
+        if (m) { $(id).value = m[1]; hitCount++; }
+      });
+
+      saveCurrentRatesToLeague($('leagueSelect').value);
+      quoteUpdatedAt = Date.now();
+      $('parseStatus').innerHTML = hitCount > 0
+        ? `<span class="hit">已解析並填入 ${hitCount} 個欄位</span>`
+        : '<span class="warn">未辨識出明確標籤數字</span>';
+      calcAll();
+    }
+
+    setInterval(() => {
+      if (document.querySelector('#freshBar')) calcAll();
+    }, 1000);
+
+    rebuildLeagueOptions(Object.keys(KNOWN_LEAGUE_LABELS));
+    initCategoryBar();
+    initPage8Tabs();
+    renderPage8Grid();
+    renderWatchlist();
+    renderRatioDrawer();
+    renderTxDrawer();
+    applyLeagueRatesFromSources($('leagueSelect').value);
+    onAutoRateToggle();
+  </script>
+</body>
+</html>

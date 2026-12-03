@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 
 const RATE_FILE = 'rates.json';
-const LEAGUES = ['Runes of Aldur', 'Standard'];
+const LEAGUE = 'Runes of Aldur';
+const URL = `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(LEAGUE)}&type=Currency`;
 
 function pos(v) {
   const n = Number(v);
@@ -21,6 +22,11 @@ function buildRates(divInChaos, exInChaos) {
   const d = pos(divInChaos);
   const e = pos(exInChaos);
   if (!d || !e) return null;
+
+  // d = 1 神聖石值幾混沌石；e = 1 崇高石值幾混沌石（約 0.01491）
+  // 1 神聖石 = 幾崇高石 -> d / e（約 501.253）
+  // 1 混沌石 = 幾崇高石 -> 1 / e（約 67.068）
+  // 1 神聖石 = 幾混沌石 -> d（約 7.474）
   return {
     divToEx: Number((d / e).toFixed(3)),
     chaosToEx: Number((1 / e).toFixed(3)),
@@ -59,57 +65,41 @@ function parsePoE2Exchange(json) {
     const exInChaos = chaosRaw ? exRaw / chaosRaw : exRaw;
     return buildRates(divInChaos, exInChaos);
   }
+
   return null;
 }
 
-async function fetchLeague(league) {
-  const url = `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=Currency`;
-  try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return parsePoE2Exchange(json);
-  } catch {
-    return null;
-  }
-}
-
 async function main() {
-  let prev = {};
+  let prev = { divToEx: null, chaosToEx: null, divToChaos: null };
   try {
     prev = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8'));
   } catch {}
 
-  const leaguesData = { ...(prev.leagues || {}) };
+  let nextRates = null;
 
-  for (const league of LEAGUES) {
-    const rates = await fetchLeague(league);
-    if (rates) {
-      leaguesData[league] = rates;
-      console.log(`Updated ${league}:`, rates);
+  try {
+    const res = await fetch(URL, {
+      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
+    });
+    console.log('Status:', res.status);
+    if (res.ok) {
+      const json = await res.json();
+      nextRates = parsePoE2Exchange(json);
     }
+  } catch (err) {
+    console.log('Fetch error:', err?.message || String(err));
   }
 
-  const defaultLeague = LEAGUES[0];
-  const def = leaguesData[defaultLeague] || {
-    divToEx: prev.divToEx ?? null,
-    chaosToEx: prev.chaosToEx ?? null,
-    divToChaos: prev.divToChaos ?? null
-  };
-
   const out = {
-    defaultLeague,
-    divToEx: def.divToEx,
-    chaosToEx: def.chaosToEx,
-    divToChaos: def.divToChaos,
-    leagues: leaguesData,
+    divToEx: nextRates?.divToEx ?? prev?.divToEx ?? null,
+    chaosToEx: nextRates?.chaosToEx ?? prev?.chaosToEx ?? null,
+    divToChaos: nextRates?.divToChaos ?? prev?.divToChaos ?? null,
     source: 'poe.ninja',
     updatedAt: new Date().toISOString()
   };
 
   fs.writeFileSync(RATE_FILE, JSON.stringify(out, null, 2) + '\n');
+  console.log('Output:', out);
 }
 
 main();

@@ -1,20 +1,7 @@
 {
-  "defaultLeague": "Runes of Aldur",
   "divToEx": 501.253,
   "chaosToEx": 67.068,
   "divToChaos": 7.474,
-  "leagues": {
-    "Runes of Aldur": {
-      "divToEx": 501.253,
-      "chaosToEx": 67.068,
-      "divToChaos": 7.474
-    },
-    "Standard": {
-      "divToEx": 277.239,
-      "chaosToEx": 129.942,
-      "divToChaos": 2.134
-    }
-  },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-03T07:05:23.432Z"
+  "updatedAt": "2026-12-03T07:10:07.519Z"
 }

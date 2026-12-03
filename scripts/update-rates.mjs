@@ -1,10 +1,15 @@
 import fs from 'node:fs';
 
 const RATE_FILE = 'rates.json';
-const LEAGUES = [
+const FALLBACK_LEAGUES = [
   'Runes of Aldur',
   'Forbidden Rites',
   'Standard'
+];
+
+const LEAGUE_LIST_ENDPOINTS = [
+  'https://poe.ninja/poe2/api/economy/leagues',
+  'https://poe.ninja/api/data/getindexstate?leagueName=Standard'
 ];
 
 function pos(v) {
@@ -64,7 +69,58 @@ function parsePoE2Exchange(json) {
     const exInChaos = chaosRaw ? exRaw / chaosRaw : exRaw;
     return buildRates(divInChaos, exInChaos);
   }
+
   return null;
+}
+
+function extractLeagueNamesFromPayload(payload) {
+  const names = [];
+  const pushName = (v) => {
+    if (typeof v === 'string') {
+      const s = v.trim();
+      if (s) names.push(s);
+    } else if (v && typeof v === 'object') {
+      const s = String(v.name || v.league || v.id || v.text || '').trim();
+      if (s) names.push(s);
+    }
+  };
+
+  if (Array.isArray(payload)) {
+    payload.forEach(pushName);
+  } else if (payload && typeof payload === 'object') {
+    for (const key of ['leagues', 'poe2Leagues', 'economyLeagues', 'items']) {
+      if (Array.isArray(payload[key])) payload[key].forEach(pushName);
+    }
+  }
+  return names;
+}
+
+async function discoverLeagues() {
+  const discovered = [];
+
+  for (const endpoint of LEAGUE_LIST_ENDPOINTS) {
+    try {
+      const res = await fetch(endpoint, {
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const found = extractLeagueNamesFromPayload(json);
+      for (const name of found) {
+        if (!discovered.includes(name)) discovered.push(name);
+      }
+      if (discovered.length > 0) {
+        console.log('Discovered leagues from', endpoint, ':', discovered);
+        break;
+      }
+    } catch (_) {}
+  }
+
+  const merged = [];
+  for (const name of [...discovered, ...FALLBACK_LEAGUES]) {
+    if (name && !merged.includes(name)) merged.push(name);
+  }
+  return merged;
 }
 
 async function fetchLeagueRates(league) {
@@ -89,17 +145,24 @@ async function main() {
     prev = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8'));
   } catch {}
 
+  const leaguesToCheck = await discoverLeagues();
   const leaguesData = { ...(prev.leagues || {}) };
+  const activeLeagues = [];
 
-  for (const league of LEAGUES) {
+  for (const league of leaguesToCheck) {
     const rates = await fetchLeagueRates(league);
     if (rates) {
       leaguesData[league] = rates;
+      activeLeagues.push(league);
       console.log(`Updated ${league}:`, rates);
     }
   }
 
-  const defaultLeague = LEAGUES[0];
+  const defaultLeague =
+    activeLeagues[0] ||
+    prev.defaultLeague ||
+    FALLBACK_LEAGUES[0];
+
   const def = leaguesData[defaultLeague] || {
     divToEx: prev.divToEx ?? null,
     chaosToEx: prev.chaosToEx ?? null,
@@ -108,6 +171,7 @@ async function main() {
 
   const out = {
     defaultLeague,
+    availableLeagues: activeLeagues.length ? activeLeagues : Object.keys(leaguesData),
     divToEx: def.divToEx,
     chaosToEx: def.chaosToEx,
     divToChaos: def.divToChaos,

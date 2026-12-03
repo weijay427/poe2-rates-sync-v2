@@ -3,33 +3,23 @@ import fs from 'node:fs';
 const RATE_FILE = 'rates.json';
 const LEAGUE = 'Runes of Aldur';
 
-const ENDPOINTS = [
+const URLS = [
   `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(LEAGUE)}&type=Currency`,
   `https://poe.ninja/api/data/currencyoverview?league=${encodeURIComponent(LEAGUE)}&type=Currency`
 ];
 
-function loadExisting() {
-  try {
-    return JSON.parse(fs.readFileSync(RATE_FILE, 'utf8'));
-  } catch {
-    return { divToEx: null, chaosToEx: null, divToChaos: null };
-  }
-}
-
-function toPosNum(v) {
+function pos(v) {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function calcRates(divInChaos, exInChaos) {
-  const divC = toPosNum(divInChaos);
-  const exC = toPosNum(exInChaos);
-  if (!divC || !exC) return null;
-
-  const chaosToEx = exC < 1 ? exC : 1 / exC;
-  const divToEx = divC;
+function makeRates(divInChaos, exInChaos) {
+  const d = pos(divInChaos);
+  const e = pos(exInChaos);
+  if (!d || !e) return null;
+  const chaosToEx = e < 1 ? e : 1 / e;
+  const divToEx = d;
   const divToChaos = divToEx / chaosToEx;
-
   return {
     divToEx: Number(divToEx.toFixed(3)),
     chaosToEx: Number(chaosToEx.toFixed(5)),
@@ -37,7 +27,7 @@ function calcRates(divInChaos, exInChaos) {
   };
 }
 
-function parseResponse(json) {
+function parseJson(json) {
   if (!json || typeof json !== 'object') return null;
 
   if (Array.isArray(json.lines)) {
@@ -45,44 +35,39 @@ function parseResponse(json) {
     let exC = null;
     for (const row of json.lines) {
       const name = String(row?.currencyTypeName || '').trim();
-      const val = toPosNum(row?.chaosEquivalent);
+      const val = pos(row?.chaosEquivalent);
       if (!val) continue;
       if (name === 'Divine Orb') divC = val;
       if (name === 'Exalted Orb') exC = val;
     }
-    const r = calcRates(divC, exC);
+    const r = makeRates(divC, exC);
     if (r) return r;
   }
 
   const items = Array.isArray(json.items) ? json.items : [];
   const rates = json.rates && typeof json.rates === 'object' ? json.rates : null;
-  const idToName = new Map();
-
+  const idMap = new Map();
   for (const it of items) {
     const id = it?.id ?? it?.currencyId;
     const name = String(it?.name || it?.text || it?.currencyTypeName || '').trim();
-    if (id !== undefined && name) idToName.set(String(id), name);
+    if (id !== undefined && name) idMap.set(String(id), name);
   }
 
   let divId = null;
   let exId = null;
   let chaosId = null;
-
-  for (const [id, name] of idToName.entries()) {
+  for (const [id, name] of idMap.entries()) {
     if (name === 'Divine Orb') divId = id;
     if (name === 'Exalted Orb') exId = id;
     if (name === 'Chaos Orb') chaosId = id;
   }
 
   if (rates && chaosId) {
-    const cVal = toPosNum(rates[chaosId]?.primaryValue ?? rates[chaosId]?.value ?? rates[chaosId]);
-    const dVal = divId ? toPosNum(rates[divId]?.primaryValue ?? rates[divId]?.value ?? rates[divId]) : null;
-    const eVal = exId ? toPosNum(rates[exId]?.primaryValue ?? rates[exId]?.value ?? rates[exId]) : null;
-
+    const cVal = pos(rates[chaosId]?.primaryValue ?? rates[chaosId]?.value ?? rates[chaosId]);
+    const dVal = divId ? pos(rates[divId]?.primaryValue ?? rates[divId]?.value ?? rates[divId]) : null;
+    const eVal = exId ? pos(rates[exId]?.primaryValue ?? rates[exId]?.value ?? rates[exId]) : null;
     if (dVal && eVal) {
-      const divInChaos = cVal ? dVal / cVal : dVal;
-      const exInChaos = cVal ? eVal / cVal : eVal;
-      const r = calcRates(divInChaos, exInChaos);
+      const r = makeRates(cVal ? dVal / cVal : dVal, cVal ? eVal / cVal : eVal);
       if (r) return r;
     }
   }
@@ -90,30 +75,39 @@ function parseResponse(json) {
   return null;
 }
 
-async function run() {
-  const prev = loadExisting();
-  let parsed = null;
+async function main() {
+  let prev = { divToEx: null, chaosToEx: null, divToChaos: null };
+  try {
+    prev = JSON.parse(fs.readFileSync(RATE_FILE, 'utf8'));
+  } catch {}
 
-  for (const url of ENDPOINTS) {
+  let parsed = null;
+  for (const url of URLS) {
     try {
       const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; poe2-arb-sync/1.0)',
-          'Accept': 'application/json'
-        }
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
       });
-      console.log('Endpoint:', url, 'Status:', res.status);
+      console.log('URL:', url, 'Status:', res.status);
       if (!res.ok) continue;
       const json = await res.json();
-      parsed = parseResponse(json);
+      parsed = parseJson(json);
       if (parsed) break;
-      console.log('Top keys:', Object.keys(json));
+      console.log('Keys:', Object.keys(json));
     } catch (err) {
-      console.log('Fetch error:', err?.message || String(err));
+      console.log('Error:', err?.message || String(err));
     }
   }
 
-  const next = {
+  const out = {
     divToEx: parsed?.divToEx ?? prev?.divToEx ?? null,
     chaosToEx: parsed?.chaosToEx ?? prev?.chaosToEx ?? null,
-    divToChaos: parsed?.divToChaos ?? prev?.divToChaos
+    divToChaos: parsed?.divToChaos ?? prev?.divToChaos ?? null,
+    source: 'poe.ninja',
+    updatedAt: new Date().toISOString()
+  };
+
+  fs.writeFileSync(RATE_FILE, JSON.stringify(out, null, 2) + '\n');
+  console.log('Output:', out);
+}
+
+main();

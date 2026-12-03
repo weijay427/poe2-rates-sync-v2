@@ -1,4 +1,3 @@
-JavaScript
 import fs from 'node:fs';
 
 const RATE_FILE = 'rates.json';

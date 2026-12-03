@@ -30,13 +30,17 @@ function buildRates(divInChaos, exInChaos) {
   const e = pos(exInChaos);
   if (!d || !e) return null;
 
-  const chaosToEx = e < 1 ? e : 1 / e;
-  const divToEx = d;
-  const divToChaos = divToEx / chaosToEx;
+  // API 回傳的是「1 顆該通貨 = 多少顆 Chaos」
+  // 1 神聖石 = d 混沌石
+  const divToChaos = d;
+  // 1 混沌石 = (1 / e) 崇高石
+  const chaosToEx = 1 / e;
+  // 1 神聖石 = (d / e) 崇高石
+  const divToEx = d / e;
 
   return {
     divToEx: Number(divToEx.toFixed(3)),
-    chaosToEx: Number(chaosToEx.toFixed(5)),
+    chaosToEx: Number(chaosToEx.toFixed(3)),
     divToChaos: Number(divToChaos.toFixed(3))
   };
 }
@@ -77,14 +81,7 @@ function parsePoE2Exchange(json) {
     return buildRates(divInChaos, exInChaos);
   }
 
-  return {
-    debug: {
-      foundIds: { divId, exId, chaosId },
-      foundVals: { divRaw, exRaw, chaosRaw },
-      sampleItem: items[0] || null,
-      sampleLine: lines[0] || null
-    }
-  };
+  return null;
 }
 
 async function main() {
@@ -102,12 +99,7 @@ async function main() {
     console.log('Status:', res.status);
     if (res.ok) {
       const json = await res.json();
-      const parsed = parsePoE2Exchange(json);
-      if (parsed && parsed.divToEx) {
-        nextRates = parsed;
-      } else if (parsed?.debug) {
-        console.log('Debug info:', JSON.stringify(parsed.debug));
-      }
+      nextRates = parsePoE2Exchange(json);
     }
   } catch (err) {
     console.log('Fetch error:', err?.message || String(err));

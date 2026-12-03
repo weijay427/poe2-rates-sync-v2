@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 
 const RATE_FILE = 'rates.json';
-const URLS = [
-  'https://poe.ninja/api/data/currencyoverview?league=Runes+of+Aldur&type=Currency',
-  'https://poe.ninja/poe2/api/economy/exchange/current/overview?league=Runes+of+Aldur&type=Currency'
+const LEAGUE = 'Runes of Aldur';
+
+const ENDPOINTS = [
+  `https://poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(LEAGUE)}&type=Currency`,
+  `https://poe.ninja/api/data/currencyoverview?league=${encodeURIComponent(LEAGUE)}&type=Currency`
 ];
 
 function loadExisting() {
@@ -14,61 +16,79 @@ function loadExisting() {
   }
 }
 
-function extractFromLegacyLines(lines) {
+function round(val, digits) {
+  return Number(val.toFixed(digits));
+}
+
+function buildRatesFromPairs(exInChaos, divInChaos) {
+  if (!Number.isFinite(exInChaos) || exInChaos <= 0) return null;
+  if (!Number.isFinite(divInChaos) || divInChaos <= 0) return null;
+
+  // 若端點回傳的是「1 Chaos 等於幾個 Exalted」，直接用；若回傳「1 Exalted 等於幾個 Chaos」，轉成 Chaos per Exalted
+  // 實務上 PoE2 中 Exalted 價值通常低於 Chaos，或依實際數值判斷
+  const chaosToEx = exInChaos < 1 ? exInChaos : 1 / exInChaos;
+  const divToEx = divInChaos;
+  const divToChaos = divToEx / chaosToEx;
+
+  return {
+    divToEx: round(divToEx, 3),
+    chaosToEx: round(chaosToEx, 5),
+    divToChaos: round(divToChaos, 3)
+  };
+}
+
+function parseLegacyOverview(json) {
+  const lines = json?.lines;
   if (!Array.isArray(lines)) return null;
-  let divToEx = null;
-  let chaosToEx = null;
+
+  let divChaos = null;
+  let exChaos = null;
+
   for (const row of lines) {
-    const name = String(row?.currencyTypeName || '');
+    const name = String(row?.currencyTypeName || '').trim();
     const chaosVal = Number(row?.chaosEquivalent);
-    if (name === 'Divine Orb' && Number.isFinite(chaosVal) && chaosVal > 0) {
-      divToEx = chaosVal;
-    }
-    if (name === 'Exalted Orb' && Number.isFinite(chaosVal) && chaosVal > 0) {
-      chaosToEx = 1 / chaosVal;
-    }
+    if (!Number.isFinite(chaosVal) || chaosVal <= 0) continue;
+
+    if (name === 'Divine Orb') divChaos = chaosVal;
+    if (name === 'Exalted Orb') exChaos = chaosVal;
   }
-  if (divToEx && chaosToEx) {
-    return {
-      divToEx: Number(divToEx.toFixed(3)),
-      chaosToEx: Number(chaosToEx.toFixed(5)),
-      divToChaos: Number((divToEx / chaosToEx).toFixed(3))
-    };
+
+  if (divChaos && exChaos) {
+    return buildRatesFromPairs(exChaos, divChaos);
   }
   return null;
 }
 
-async function main() {
-  const prev = loadExisting();
-  let next = null;
+function parsePoE2ExchangeOverview(json) {
+  if (!json || typeof json !== 'object') return null;
 
-  for (const url of URLS) {
-    try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'poe2-arb-sync' } });
-      if (!res.ok) continue;
-      const json = await res.json();
-      next = extractFromLegacyLines(json?.lines);
-      if (next) break;
-    } catch {
-      // 單一端點失敗時換下一個
+  const items = Array.isArray(json.items) ? json.items : [];
+  const rates = json.rates && typeof json.rates === 'object' ? json.rates : null;
+
+  // 建立 id -> 名稱對應表
+  const idToName = new Map();
+  for (const it of items) {
+    const id = it?.id ?? it?.currencyId;
+    const name = String(it?.name || it?.text || it?.currencyTypeName || '').trim();
+    if (id !== undefined && name) {
+      idToName.set(String(id), name);
     }
   }
 
-  if (!next) {
-    console.log('未抓到新匯率，保留既有 rates.json');
-    if (!fs.existsSync(RATE_FILE)) {
-      fs.writeFileSync(RATE_FILE, JSON.stringify({ ...prev, updatedAt: new Date().toISOString() }, null, 2) + '\n');
-    }
-    return;
+  let divId = null;
+  let exId = null;
+  let chaosId = null;
+
+  for (const [id, name] of idToName.entries()) {
+    if (name === 'Divine Orb') divId = id;
+    if (name === 'Exalted Orb') exId = id;
+    if (name === 'Chaos Orb') chaosId = id;
   }
 
-  const output = {
-    ...next,
-    source: 'poe.ninja',
-    updatedAt: new Date().toISOString()
-  };
-  fs.writeFileSync(RATE_FILE, JSON.stringify(output, null, 2) + '\n');
-  console.log('已更新 rates.json:', output);
-}
+  // 情況 A：有 rates 物件，以 Chaos (chaosId) 為基準換算
+  if (rates && chaosId) {
+    const chaosRow = rates[chaosId];
+    const divRow = divId ? rates[divId] : null;
+    const exRow = exId ? rates[exId] : null;
 
-main();
+    // 常見結構：rates[targetId] 存的是「1 targetId

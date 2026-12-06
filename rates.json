@@ -7,34 +7,34 @@
     "HC Runes of Aldur",
     "Standard"
   ],
-  "divToEx": 377.216,
-  "chaosToEx": 31.69,
-  "divToChaos": 11.903,
+  "divToEx": 381.825,
+  "chaosToEx": 31.76,
+  "divToChaos": 12.022,
   "leagues": {
     "Runes of Aldur": {
-      "divToEx": 545.852,
-      "chaosToEx": 76.365,
-      "divToChaos": 7.148
+      "divToEx": 522.466,
+      "chaosToEx": 74.817,
+      "divToChaos": 6.983
     },
     "Forbidden Rites": {
-      "divToEx": 377.216,
-      "chaosToEx": 31.69,
-      "divToChaos": 11.903
+      "divToEx": 381.825,
+      "chaosToEx": 31.76,
+      "divToChaos": 12.022
     },
     "Standard": {
-      "divToEx": 275.786,
-      "chaosToEx": 107.639,
-      "divToChaos": 2.562
+      "divToEx": 227.428,
+      "chaosToEx": 85.74,
+      "divToChaos": 2.653
     },
     "HC Forbidden Rites": {
-      "divToEx": 603.136,
-      "chaosToEx": 57.177,
-      "divToChaos": 10.549
+      "divToEx": 286.369,
+      "chaosToEx": 27.978,
+      "divToChaos": 10.235
     },
     "HC Runes of Aldur": {
       "divToEx": 120.005,
-      "chaosToEx": 30.001,
-      "divToChaos": 4
+      "chaosToEx": 120.005,
+      "divToChaos": 1
     },
     "Hardcore": {
       "divToEx": 100,
@@ -43,5 +43,5 @@
     }
   },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-06T01:56:25.298Z"
+  "updatedAt": "2026-12-06T09:44:16.330Z"
 }

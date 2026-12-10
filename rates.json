@@ -6,9 +6,9 @@
     "Runes of Aldur",
     "Forbidden Rites"
   ],
-  "divToEx": 1061.797,
-  "chaosToEx": 174.453,
-  "divToChaos": 6.086,
+  "divToEx": 1829.157,
+  "chaosToEx": 357.234,
+  "divToChaos": 5.12,
   "leagues": {
     "Runes of Aldur": {
       "divToEx": 538.213,
@@ -21,9 +21,9 @@
       "divToChaos": 10.284
     },
     "Standard": {
-      "divToEx": 1061.797,
-      "chaosToEx": 174.453,
-      "divToChaos": 6.086
+      "divToEx": 1829.157,
+      "chaosToEx": 357.234,
+      "divToChaos": 5.12
     },
     "HC Forbidden Rites": {
       "divToEx": 458.085,
@@ -36,11 +36,11 @@
       "divToChaos": 2.914
     },
     "Hardcore": {
-      "divToEx": 322.477,
-      "chaosToEx": 38.407,
-      "divToChaos": 8.396
+      "divToEx": 100,
+      "chaosToEx": 10,
+      "divToChaos": 10
     }
   },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-09T18:02:47.292Z"
+  "updatedAt": "2026-12-10T07:31:59.055Z"
 }

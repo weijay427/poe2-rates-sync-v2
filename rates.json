@@ -1,14 +1,14 @@
 {
-  "defaultLeague": "Standard",
+  "defaultLeague": "Early Access",
   "availableLeagues": [
-    "Standard",
-    "Hardcore",
+    "Early Access",
+    "HC Early Access",
     "Runes of Aldur",
     "Forbidden Rites"
   ],
-  "divToEx": 1535.862,
-  "chaosToEx": 315.313,
-  "divToChaos": 4.871,
+  "divToEx": 1786.991,
+  "chaosToEx": 378.842,
+  "divToChaos": 4.717,
   "leagues": {
     "Runes of Aldur": {
       "divToEx": 538.213,
@@ -39,8 +39,18 @@
       "divToEx": 100,
       "chaosToEx": 11.86,
       "divToChaos": 8.432
+    },
+    "Early Access": {
+      "divToEx": 1786.991,
+      "chaosToEx": 378.842,
+      "divToChaos": 4.717
+    },
+    "HC Early Access": {
+      "divToEx": 221.239,
+      "chaosToEx": 29.226,
+      "divToChaos": 7.57
     }
   },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-11T00:33:42.631Z"
+  "updatedAt": "2026-12-11T15:41:04.525Z"
 }

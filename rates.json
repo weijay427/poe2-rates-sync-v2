@@ -1,14 +1,15 @@
 {
-  "defaultLeague": "Early Access",
+  "defaultLeague": "Conquerors of Wraeclast",
   "availableLeagues": [
+    "Conquerors of Wraeclast",
+    "HC Conquerors of Wraeclast",
     "Early Access",
-    "HC Early Access",
     "Runes of Aldur",
     "Forbidden Rites"
   ],
-  "divToEx": 1786.991,
-  "chaosToEx": 378.842,
-  "divToChaos": 4.717,
+  "divToEx": 41.02,
+  "chaosToEx": 2.25,
+  "divToChaos": 18.231,
   "leagues": {
     "Runes of Aldur": {
       "divToEx": 538.213,
@@ -41,16 +42,26 @@
       "divToChaos": 8.432
     },
     "Early Access": {
-      "divToEx": 1786.991,
-      "chaosToEx": 378.842,
-      "divToChaos": 4.717
+      "divToEx": 2085.506,
+      "chaosToEx": 457.977,
+      "divToChaos": 4.554
     },
     "HC Early Access": {
       "divToEx": 221.239,
       "chaosToEx": 29.226,
       "divToChaos": 7.57
+    },
+    "Conquerors of Wraeclast": {
+      "divToEx": 41.02,
+      "chaosToEx": 2.25,
+      "divToChaos": 18.231
+    },
+    "HC Conquerors of Wraeclast": {
+      "divToEx": 23.09,
+      "chaosToEx": 1.65,
+      "divToChaos": 13.994
     }
   },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-11T15:41:04.525Z"
+  "updatedAt": "2026-12-12T07:50:40.997Z"
 }

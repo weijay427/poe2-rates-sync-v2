@@ -8,9 +8,9 @@
     "Runes of Aldur",
     "Forbidden Rites"
   ],
-  "divToEx": 358.166,
-  "chaosToEx": 14.33,
-  "divToChaos": 24.994,
+  "divToEx": 341.997,
+  "chaosToEx": 13.94,
+  "divToChaos": 24.534,
   "leagues": {
     "Runes of Aldur": {
       "divToEx": 538.213,
@@ -23,9 +23,9 @@
       "divToChaos": 10.284
     },
     "Standard": {
-      "divToEx": 22.753,
-      "chaosToEx": 2.844,
-      "divToChaos": 8
+      "divToEx": 24.86,
+      "chaosToEx": 3,
+      "divToChaos": 8.287
     },
     "HC Forbidden Rites": {
       "divToEx": 458.085,
@@ -43,9 +43,9 @@
       "divToChaos": 8.432
     },
     "Early Access": {
-      "divToEx": 1731.002,
-      "chaosToEx": 311.234,
-      "divToChaos": 5.562
+      "divToEx": 2178.649,
+      "chaosToEx": 402.832,
+      "divToChaos": 5.408
     },
     "HC Early Access": {
       "divToEx": 80.321,
@@ -53,16 +53,16 @@
       "divToChaos": 1
     },
     "Conquerors of Wraeclast": {
-      "divToEx": 358.166,
-      "chaosToEx": 14.33,
-      "divToChaos": 24.994
+      "divToEx": 341.997,
+      "chaosToEx": 13.94,
+      "divToChaos": 24.534
     },
     "HC Conquerors of Wraeclast": {
-      "divToEx": 130.191,
-      "chaosToEx": 6.189,
-      "divToChaos": 21.035
+      "divToEx": 135.208,
+      "chaosToEx": 6.084,
+      "divToChaos": 22.222
     }
   },
   "source": "poe.ninja",
-  "updatedAt": "2026-12-26T03:24:48.807Z"
+  "updatedAt": "2026-12-26T10:24:56.562Z"
 }
